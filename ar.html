@@ -151,7 +151,7 @@ button:hover, a:hover {
         ↺ Reiniciar
     </button>
 
-    <a href="index.html">
+    <a id="volver-visor" href="index.html">
         ← Volver
     </a>
 
@@ -183,6 +183,7 @@ document.getElementById("grado").textContent =
 const contenedor = document.getElementById("modelo3d");
 
 const marcador = document.getElementById("marcador");
+document.getElementById("volver-visor").href = "visor.html?" + parametros.toString();
 
 let escala = 1;
 let rotacion = 0;
@@ -1479,7 +1480,221 @@ function reiniciar() {
 // INICIAR REALIDAD AUMENTADA
 // ==========================================
 
-cargarModelo();
+
+const catalogo = {
+
+    demo: {
+
+    archivo:
+    "https://raw.githubusercontent.com/KhronosGroup/glTF-Sample-Assets/main/Models/Fox/glTF-Binary/Fox.glb",
+
+    descripcion:
+    "Este zorro es un modelo de demostración con animaciones de movimiento."
+
+},
+
+sol: {
+        archivo: "modelos/sol.glb",
+
+        descripcion:
+        "El Sol es la estrella central del sistema solar."
+
+    },
+
+    tierra: {
+
+        archivo: grado === 5
+            ? "modelos/capas-tierra.glb"
+            : "modelos/tierra.glb",
+
+        descripcion:
+        "Explorá la estructura de nuestro planeta."
+
+    },
+
+    luna: {
+
+        archivo: "modelos/luna.glb",
+
+        descripcion:
+        "Observá la superficie de la Luna y sus cráteres."
+
+    },
+
+    planetas: {
+
+        archivo: grado === 6
+            ? "modelos/universo.glb"
+            : "modelos/sistema-solar.glb",
+
+        descripcion:
+        "Explorá los cuerpos celestes y sus características."
+
+    },
+
+    cuerpo: {
+
+        archivo: grado === 3
+            ? "modelos/esqueleto.glb"
+            : grado === 4
+            ? "modelos/pulmones.glb"
+            : grado === 5
+            ? "modelos/corazon.glb"
+            : "modelos/cuerpo-humano.glb",
+
+        descripcion:
+        "Observá las estructuras del cuerpo humano."
+
+    },
+
+    plantas: {
+
+        archivo: "modelos/planta.glb",
+
+        descripcion:
+        "Identificá las estructuras de las plantas."
+
+    },
+
+    celula: {
+
+        archivo: grado === 6
+            ? "modelos/celulas.glb"
+            : "modelos/celula-vegetal.glb",
+
+        descripcion:
+        "Explorá las estructuras celulares."
+
+    },
+
+    animales: {
+
+        archivo: grado === 1
+            ? "modelos/perro.glb"
+            : grado === 2
+            ? "modelos/leon.glb"
+            : "modelos/habitat.glb",
+
+        descripcion:
+        "Observá los animales y sus ambientes."
+
+    },
+
+    dinosaurios: {
+
+        archivo: grado === 3
+            ? "modelos/fosil.glb"
+            : "modelos/dinosaurio.glb",
+
+        descripcion:
+        "Explorá las características de los seres vivos prehistóricos."
+
+    },
+
+    geometria: {
+
+        archivo: "modelos/geometria-" +
+            grado + ".glb",
+
+        descripcion:
+        "Observá las figuras y los cuerpos geométricos desde diferentes perspectivas."
+
+    },
+
+    naturaleza: {
+
+        archivo: grado === 2
+            ? "modelos/estados-agua.glb"
+            : "modelos/ciclo-agua.glb",
+
+        descripcion:
+        "Explorá los procesos naturales relacionados con el agua."
+
+    },
+
+    volcan: {
+
+        archivo: grado === 6
+            ? "modelos/placas-tectonicas.glb"
+            : "modelos/volcan.glb",
+
+        descripcion:
+        "Observá los fenómenos geológicos de nuestro planeta."
+
+    },
+
+    historia: {
+
+        archivo: grado === 4
+            ? "modelos/cabildo.glb"
+            : grado === 5
+            ? "modelos/casa-historica.glb"
+            : "modelos/historia-" +
+              grado + ".glb",
+
+        descripcion:
+        "Explorá representaciones de nuestro patrimonio histórico."
+
+    },
+
+    geografia: {
+
+        archivo: grado >= 5
+            ? "modelos/tierra.glb"
+            : "modelos/relieve.glb",
+
+        descripcion:
+        "Identificá las características geográficas del planeta."
+
+    }
+
+};
+function cargarModeloRealista(){
+  const ruta=catalogo[modelo]?.archivo;
+  if(!ruta||!ruta.startsWith("modelos/")){cargarModelo();return;}
+  contenedor.innerHTML="";
+  const entidad=document.createElement("a-entity");
+  let mixer=null;
+  entidad.addEventListener("model-loaded",()=>{
+    const THREE=AFRAME.THREE,mesh=entidad.getObject3D("mesh");
+    if(!mesh)return;
+    entidad.object3D.updateWorldMatrix(true,true);
+    const inv=new THREE.Matrix4().copy(entidad.object3D.matrixWorld).invert();
+    const caja=new THREE.Box3();
+    mesh.traverse(obj=>{
+      if(obj.isMesh&&obj.geometry){
+        obj.geometry.computeBoundingBox();
+        caja.union(obj.geometry.boundingBox.clone().applyMatrix4(new THREE.Matrix4().multiplyMatrices(inv,obj.matrixWorld)));
+      }
+    });
+    if(caja.isEmpty())return;
+    const tam=caja.getSize(new THREE.Vector3()),centro=caja.getCenter(new THREE.Vector3());
+    const k=1.7/Math.max(tam.x,tam.y,tam.z,0.01);
+    entidad.setAttribute("scale",k+" "+k+" "+k);
+    entidad.setAttribute("position",(-centro.x*k)+" "+(0.05-caja.min.y*k)+" "+(-centro.z*k));
+    if(mesh.animations?.length){
+      mixer=new THREE.AnimationMixer(mesh);
+      mixer.clipAction(mesh.animations[0]).play();
+      let anterior=performance.now();
+      const animar=(ahora)=>{
+        if(!entidad.isConnected)return;
+        if(marcador.object3D.visible)mixer.update(Math.min((ahora-anterior)/1000,.05));
+        anterior=ahora;requestAnimationFrame(animar);
+      };
+      requestAnimationFrame(animar);
+    }
+  },{once:true});
+  entidad.addEventListener("model-error",()=>{
+    // Preserve a working marker experience if the detailed model cannot be loaded.
+    contenedor.innerHTML="";
+    cargarModelo();
+    document.getElementById("estado").textContent="Modelo simplificado de respaldo";
+  },{once:true});
+  contenedor.appendChild(entidad);
+  entidad.setAttribute("gltf-model","url("+ruta+")");
+}
+cargarModeloRealista();
+
 
 </script>
 
