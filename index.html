@@ -1,0 +1,109 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#153B65">
+
+    <title>Explora 3D | Aprender en otra realidad</title>
+
+    <link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+
+    <header class="encabezado">
+        <h1>🌎 EXPLORA 3D</h1>
+        <p>Aprendé, descubrí y explorá otra realidad</p>
+        <span>Realidad aumentada educativa</span>
+    </header>
+
+    <main class="contenedor">
+
+        <section id="inicio">
+
+            <h2>¡Bienvenidos, exploradores!</h2>
+
+            <p>Seleccioná tu grado para comenzar la aventura.</p>
+
+            <div class="grados">
+
+                <button class="grado grado1" onclick="seleccionarGrado(1)">
+                    <span>🎨</span>
+                    <h3>1.º Grado</h3>
+                    <p>Descubrir</p>
+                </button>
+
+                <button class="grado grado2" onclick="seleccionarGrado(2)">
+                    <span>🦋</span>
+                    <h3>2.º Grado</h3>
+                    <p>Explorar</p>
+                </button>
+
+                <button class="grado grado3" onclick="seleccionarGrado(3)">
+                    <span>🔍</span>
+                    <h3>3.º Grado</h3>
+                    <p>Investigar</p>
+                </button>
+
+                <button class="grado grado4" onclick="seleccionarGrado(4)">
+                    <span>🌱</span>
+                    <h3>4.º Grado</h3>
+                    <p>Experimentar</p>
+                </button>
+
+                <button class="grado grado5" onclick="seleccionarGrado(5)">
+                    <span>🧪</span>
+                    <h3>5.º Grado</h3>
+                    <p>Comprender</p>
+                </button>
+
+                <button class="grado grado6" onclick="seleccionarGrado(6)">
+                    <span>🚀</span>
+                    <h3>6.º Grado</h3>
+                    <p>Crear</p>
+                </button>
+
+            </div>
+
+        </section>
+
+        <section id="contenidos" hidden>
+
+            <button class="volver" onclick="volverInicio()">
+                ← Volver al inicio
+            </button>
+
+            <h2 id="titulo-grado"></h2>
+
+            <p>Elegí qué querés explorar hoy.</p>
+
+            <div id="temas" class="temas"></div>
+
+        </section>
+
+        <section id="actividad" hidden>
+
+            <button class="volver" onclick="volverTemas()">
+                ← Volver a los contenidos
+            </button>
+
+            <h2 id="titulo-actividad"></h2>
+
+            <div id="contenido-actividad"></div>
+
+        </section>
+
+    </main>
+
+    <footer>
+        <p>EXPLORA 3D © 2026</p>
+        <p>Educación, tecnología e innovación</p>
+        <p>Aprender también es una aventura.</p>
+    </footer>
+
+    <script src="app.js"></script>
+
+</body>
+</html>

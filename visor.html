@@ -1,0 +1,913 @@
+
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta name="viewport"
+content="width=device-width, initial-scale=1.0">
+
+<title>Explora 3D Pro - Visor interactivo</title>
+
+<script type="module"
+src="https://ajax.googleapis.com/ajax/libs/model-viewer/4.0.0/model-viewer.min.js">
+</script>
+
+<style>
+
+
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: #081426;
+    color: white;
+    font-family: 'Segoe UI', Arial, sans-serif;
+}
+
+header {
+    background: linear-gradient(135deg,#153B65,#0284C7);
+    padding: 20px;
+    text-align: center;
+}
+
+header h1 {
+    margin: 0;
+    font-size: 28px;
+}
+
+header p {
+    margin: 5px;
+}
+
+main {
+    max-width: 1200px;
+    margin: auto;
+    padding: 20px;
+}
+
+h2 {
+    text-align: center;
+    color: #7DD3FC;
+}
+
+#grado {
+    text-align: center;
+    color: #CBD5E1;
+}
+
+.panel {
+    background: #14243B;
+    border: 1px solid #334155;
+    border-radius: 15px;
+    overflow: hidden;
+}
+
+model-viewer {
+    width: 100%;
+    height: 60vh;
+    min-height: 350px;
+    background: radial-gradient(
+        circle,#334155,#081426
+    );
+    --poster-color: transparent;
+}
+
+.controles {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+    padding: 15px;
+}
+
+button {
+    font-family: inherit;
+    background: #0369A1;
+    color: white;
+    border: none;
+    padding: 12px 18px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+button:hover {
+    background: #0284C7;
+    transform: translateY(-2px);
+}
+
+button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.verde {
+    background: #166534;
+}
+
+.violeta {
+    background: #6B21A8;
+}
+
+.rojo {
+    background: #B91C1C;
+}
+
+.gris {
+    background: #475569;
+}
+
+.informacion {
+    margin-top: 20px;
+    padding: 20px;
+    background: #14243B;
+    border-radius: 15px;
+}
+
+.informacion h3 {
+    color: #7DD3FC;
+}
+
+#estado {
+    text-align: center;
+    padding: 12px;
+    color: #FDE047;
+}
+
+#aviso {
+    color: #CBD5E1;
+    font-size: 13px;
+    text-align: center;
+    padding: 10px;
+}
+
+#barra {
+    width: 80%;
+    height: 8px;
+    margin: 15px auto;
+    background: #334155;
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+#progreso {
+    width: 0%;
+    height: 100%;
+    background: #38BDF8;
+}
+
+[hidden] {
+    display: none !important;
+}
+
+footer {
+    text-align: center;
+    color: #94A3B8;
+    padding: 20px;
+    font-size: 13px;
+}
+
+@media(max-width:600px) {
+
+    main {
+        padding: 10px;
+    }
+
+    header h1 {
+        font-size: 23px;
+    }
+
+    model-viewer {
+        height: 55vh;
+    }
+
+    button {
+        flex: 1 1 42%;
+        padding: 12px 8px;
+    }
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<header>
+
+    <h1>🌎 EXPLORA 3D PRO</h1>
+
+    <p>Aprendé sin límites</p>
+
+</header>
+
+<main>
+
+<h2 id="titulo">Exploración tridimensional</h2>
+
+<p id="grado"></p>
+
+<div class="panel" id="panel">
+
+    <model-viewer
+        id="visor"
+        camera-controls
+        touch-action="pan-y"
+        auto-rotate
+        auto-rotate-delay="1000"
+        rotation-per-second="20deg"
+        shadow-intensity="1"
+        exposure="1"
+        camera-orbit="45deg 70deg auto"
+        ar
+        ar-modes="webxr scene-viewer quick-look"
+        ar-placement="floor"
+        alt="Modelo tridimensional educativo">
+
+        <button slot="ar-button"
+            class="violeta"
+            style="position:absolute;bottom:15px;left:15px">
+
+            📱 Ver en mi espacio
+
+        </button>
+
+    </model-viewer>
+
+    <div id="barra">
+        <div id="progreso"></div>
+    </div>
+
+    <div id="estado">
+        Cargando modelo tridimensional...
+    </div>
+
+    <div class="controles">
+
+        <button onclick="ampliar()">
+            ➕ Ampliar
+        </button>
+
+        <button onclick="reducir()">
+            ➖ Reducir
+        </button>
+
+        <button onclick="girar()">
+            🔄 Girar
+        </button>
+
+        <button id="botonRotacion"
+            onclick="controlarRotacion()">
+
+            ⏸ Detener giro
+
+        </button>
+
+        <button onclick="controlarAnimacion()">
+            ▶ Animación
+        </button>
+
+        <button onclick="reiniciar()">
+            ↺ Reiniciar
+        </button>
+
+        <button onclick="pantallaCompleta()">
+            ⛶ Pantalla completa
+        </button>
+
+    </div>
+
+</div>
+
+<div class="informacion">
+
+    <h3>📚 Explorá y aprendé</h3>
+
+    <p id="descripcion"></p>
+
+    <div class="controles">
+
+        <button onclick="escuchar()">
+            🔊 Escuchar explicación
+        </button>
+
+        <button class="rojo"
+            onclick="detenerAudio()">
+
+            ⏹ Detener audio
+
+        </button>
+
+    </div>
+
+</div>
+
+<div class="informacion">
+
+    <h3>🔍 Modalidades de exploración</h3>
+
+    <div class="controles">
+
+        <button class="verde"
+            onclick="realidadConMarcador()">
+
+            📷 RA con marcador
+
+        </button>
+
+        <button class="violeta"
+            onclick="realidadSinMarcador()">
+
+            📱 RA sin marcador
+
+        </button>
+
+        <button class="gris"
+            onclick="volver()">
+
+            ← Volver
+
+        </button>
+
+    </div>
+
+    <p id="aviso">
+
+        La realidad aumentada sin marcador requiere
+        un dispositivo compatible.
+
+    </p>
+
+</div>
+
+</main>
+
+<footer>
+
+    EXPLORA 3D PRO © 2026
+
+    <br>
+
+    Educación, tecnología e innovación
+
+</footer>
+
+<script>
+
+// ==========================================
+// PARAMETROS DE LA ACTIVIDAD
+// ==========================================
+
+const parametros = new URLSearchParams(
+    window.location.search
+);
+
+const modelo = parametros.get("modelo") || "demo";
+
+const titulo = parametros.get("titulo") ||
+    "Prueba del visor tridimensional";
+
+const grado = Number(
+    parametros.get("grado")
+) || 1;
+
+const tema = Number(
+    parametros.get("tema")
+) || 0;
+
+const visor = document.getElementById("visor");
+
+const estado = document.getElementById("estado");
+
+let audio = null;
+
+document.getElementById("titulo").textContent =
+    titulo;
+
+document.getElementById("grado").textContent =
+    grado + ".º Grado";
+
+// ==========================================
+// CATALOGO DE MODELOS
+// ==========================================
+
+const catalogo = {
+
+    demo: {
+
+    archivo:
+    "https://raw.githubusercontent.com/KhronosGroup/glTF-Sample-Assets/main/Models/Fox/glTF-Binary/Fox.glb",
+
+    descripcion:
+    "Este zorro es un modelo de demostración con animaciones de movimiento."
+
+},
+
+sol: {
+        archivo: "modelos/sol.glb",
+
+        descripcion:
+        "El Sol es la estrella central del sistema solar."
+
+    },
+
+    tierra: {
+
+        archivo: grado === 5
+            ? "modelos/capas-tierra.glb"
+            : "modelos/tierra.glb",
+
+        descripcion:
+        "Explorá la estructura de nuestro planeta."
+
+    },
+
+    luna: {
+
+        archivo: "modelos/luna.glb",
+
+        descripcion:
+        "Observá la superficie de la Luna y sus cráteres."
+
+    },
+
+    planetas: {
+
+        archivo: grado === 6
+            ? "modelos/universo.glb"
+            : "modelos/sistema-solar.glb",
+
+        descripcion:
+        "Explorá los cuerpos celestes y sus características."
+
+    },
+
+    cuerpo: {
+
+        archivo: grado === 3
+            ? "modelos/esqueleto.glb"
+            : grado === 4
+            ? "modelos/pulmones.glb"
+            : grado === 5
+            ? "modelos/corazon.glb"
+            : "modelos/cuerpo-humano.glb",
+
+        descripcion:
+        "Observá las estructuras del cuerpo humano."
+
+    },
+
+    plantas: {
+
+        archivo: "modelos/planta.glb",
+
+        descripcion:
+        "Identificá las estructuras de las plantas."
+
+    },
+
+    celula: {
+
+        archivo: grado === 6
+            ? "modelos/celulas.glb"
+            : "modelos/celula-vegetal.glb",
+
+        descripcion:
+        "Explorá las estructuras celulares."
+
+    },
+
+    animales: {
+
+        archivo: grado === 1
+            ? "modelos/perro.glb"
+            : grado === 2
+            ? "modelos/leon.glb"
+            : "modelos/habitat.glb",
+
+        descripcion:
+        "Observá los animales y sus ambientes."
+
+    },
+
+    dinosaurios: {
+
+        archivo: grado === 3
+            ? "modelos/fosil.glb"
+            : "modelos/dinosaurio.glb",
+
+        descripcion:
+        "Explorá las características de los seres vivos prehistóricos."
+
+    },
+
+    geometria: {
+
+        archivo: "modelos/geometria-" +
+            grado + ".glb",
+
+        descripcion:
+        "Observá las figuras y los cuerpos geométricos desde diferentes perspectivas."
+
+    },
+
+    naturaleza: {
+
+        archivo: grado === 2
+            ? "modelos/estados-agua.glb"
+            : "modelos/ciclo-agua.glb",
+
+        descripcion:
+        "Explorá los procesos naturales relacionados con el agua."
+
+    },
+
+    volcan: {
+
+        archivo: grado === 6
+            ? "modelos/placas-tectonicas.glb"
+            : "modelos/volcan.glb",
+
+        descripcion:
+        "Observá los fenómenos geológicos de nuestro planeta."
+
+    },
+
+    historia: {
+
+        archivo: grado === 4
+            ? "modelos/cabildo.glb"
+            : grado === 5
+            ? "modelos/casa-historica.glb"
+            : "modelos/historia-" +
+              grado + ".glb",
+
+        descripcion:
+        "Explorá representaciones de nuestro patrimonio histórico."
+
+    },
+
+    geografia: {
+
+        archivo: grado >= 5
+            ? "modelos/tierra.glb"
+            : "modelos/relieve.glb",
+
+        descripcion:
+        "Identificá las características geográficas del planeta."
+
+    }
+
+};
+
+// ==========================================
+// CARGA DEL MODELO
+// ==========================================
+
+const seleccionado =
+    catalogo[modelo] || catalogo.demo;
+
+let usandoDemo = modelo === "demo" ||
+    !catalogo[modelo];
+
+document.getElementById(
+    "descripcion"
+).textContent = seleccionado.descripcion;
+
+visor.addEventListener("progress",evento => {
+
+    const porcentaje =
+        evento.detail.totalProgress * 100;
+
+    document.getElementById(
+        "progreso"
+    ).style.width = porcentaje + "%";
+
+});
+
+visor.addEventListener("load",() => {
+
+    estado.textContent = usandoDemo
+        ? "✓ Modelo de demostración disponible"
+        : "✓ Modelo cargado correctamente";
+
+    document.getElementById(
+        "barra"
+    ).hidden = true;
+
+});
+
+visor.addEventListener("error",() => {
+
+    if(!usandoDemo) {
+
+        usandoDemo = true;
+
+        estado.textContent =
+            "Modelo educativo pendiente. Cargando demostración...";
+
+        document.getElementById(
+            "descripcion"
+        ).textContent =
+            "El modelo específico de este tema todavía no está instalado. Se muestra un astronauta únicamente para probar el visor.";
+
+        visor.src = catalogo.demo.archivo;
+
+    } else {
+
+        estado.textContent =
+            "No se pudo cargar el modelo. Revisá la conexión a internet.";
+
+    }
+
+});
+
+customElements.whenDefined(
+    "model-viewer"
+).then(() => {
+
+    visor.src = seleccionado.archivo;
+
+});
+
+// ==========================================
+// AMPLIAR Y REDUCIR
+// ==========================================
+
+function cambiarZoom(factor) {
+
+    if(!visor.loaded) return;
+
+    const orbita = visor.getCameraOrbit();
+
+    const radio = orbita.radius * factor;
+
+    visor.cameraOrbit =
+        `${orbita.theta}rad ${orbita.phi}rad ${radio}m`;
+
+}
+
+function ampliar() {
+
+    cambiarZoom(0.8);
+
+}
+
+function reducir() {
+
+    cambiarZoom(1.25);
+
+}
+
+// ==========================================
+// GIRAR
+// ==========================================
+
+function girar() {
+
+    if(!visor.loaded) return;
+
+    const orbita = visor.getCameraOrbit();
+
+    visor.cameraOrbit =
+        `${orbita.theta + Math.PI/4}rad ${orbita.phi}rad ${orbita.radius}m`;
+
+}
+
+// ==========================================
+// ROTACION AUTOMATICA
+// ==========================================
+
+function controlarRotacion() {
+
+    visor.autoRotate = !visor.autoRotate;
+
+    document.getElementById(
+        "botonRotacion"
+    ).textContent = visor.autoRotate
+        ? "⏸ Detener giro"
+        : "▶ Iniciar giro";
+
+}
+
+// ==========================================
+// ANIMACIONES
+// ==========================================
+
+function controlarAnimacion() {
+
+    if(!visor.loaded) return;
+
+    if(visor.availableAnimations.length === 0) {
+
+        alert(
+            "Este modelo no contiene animaciones propias. Podés utilizar el giro automático."
+        );
+
+        return;
+
+    }
+
+    if(visor.paused) {
+
+        visor.animationName =
+            visor.availableAnimations[0];
+
+        visor.play();
+
+    } else {
+
+        visor.pause();
+
+    }
+
+}
+
+// ==========================================
+// REINICIAR VISTA
+// ==========================================
+
+function reiniciar() {
+
+    visor.cameraOrbit = "45deg 70deg auto";
+
+    visor.cameraTarget = "auto auto auto";
+
+    visor.fieldOfView = "auto";
+
+    visor.autoRotate = true;
+
+    document.getElementById(
+        "botonRotacion"
+    ).textContent = "⏸ Detener giro";
+
+    visor.resetTurntableRotation();
+
+}
+
+// ==========================================
+// PANTALLA COMPLETA
+// ==========================================
+
+async function pantallaCompleta() {
+
+    try {
+
+        if(document.fullscreenElement) {
+
+            await document.exitFullscreen();
+
+        } else {
+
+            await document.getElementById(
+                "panel"
+            ).requestFullscreen();
+
+        }
+
+    } catch(error) {
+
+        alert(
+            "La pantalla completa no está disponible en este navegador."
+        );
+
+    }
+
+}
+
+// ==========================================
+// AUDIO EDUCATIVO
+// ==========================================
+
+function detenerAudio() {
+
+    if("speechSynthesis" in window) {
+
+        speechSynthesis.cancel();
+
+    }
+
+}
+
+function escuchar() {
+
+    if(!("speechSynthesis" in window)) {
+
+        alert("Audio no disponible.");
+
+        return;
+
+    }
+
+    detenerAudio();
+
+    const voces = speechSynthesis.getVoices();
+
+    const voz = voces.find(v =>
+        v.name.includes("Microsoft Sabina")
+    ) || voces.find(v =>
+        v.localService && v.lang.startsWith("es")
+    ) || voces.find(v =>
+        v.lang.startsWith("es")
+    );
+
+    const texto = document.getElementById(
+        "descripcion"
+    ).textContent;
+
+    audio = new SpeechSynthesisUtterance(texto);
+
+    audio.lang = voz ? voz.lang : "es-MX";
+
+    if(voz) audio.voice = voz;
+
+    audio.rate = grado <= 2 ? 0.8 : 0.9;
+
+    audio.volume = 1;
+
+    speechSynthesis.speak(audio);
+
+}
+
+// ==========================================
+// REALIDAD AUMENTADA CON MARCADOR
+// ==========================================
+
+function realidadConMarcador() {
+
+    detenerAudio();
+
+    window.location.href =
+        "ar.html?" + parametros.toString();
+
+}
+
+// ==========================================
+// REALIDAD AUMENTADA SIN MARCADOR
+// ==========================================
+
+async function realidadSinMarcador() {
+
+    if(!visor.loaded) {
+
+        alert("Esperá que termine de cargar el modelo.");
+
+        return;
+
+    }
+
+    if(visor.canActivateAR) {
+
+        try {
+
+            await visor.activateAR();
+
+        } catch(error) {
+
+            alert(
+                "No se pudo iniciar la realidad aumentada."
+            );
+
+        }
+
+    } else {
+
+        alert(
+            "Este dispositivo o navegador no admite realidad aumentada sin marcador. Podés utilizar la exploración libre o el marcador Hiro."
+        );
+
+    }
+
+}
+
+// ==========================================
+// VOLVER A LA APLICACION
+// ==========================================
+
+function volver() {
+
+    detenerAudio();
+
+    window.location.href = "index.html";
+
+}
+
+window.addEventListener(
+    "pagehide",
+    detenerAudio
+);
+
+</script>
+
+</body>
+
+</html>

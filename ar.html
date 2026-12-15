@@ -1,0 +1,1488 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+
+<meta charset="UTF-8">
+
+<meta name="viewport"
+content="width=device-width, initial-scale=1.0">
+
+<title>Explora 3D - Realidad aumentada</title>
+
+<script src="https://aframe.io/releases/1.6.0/aframe.min.js"></script>
+
+<script src="https://raw.githack.com/AR-js-org/AR.js/3.4.7/aframe/build/aframe-ar.js"></script>
+
+<style>
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    overflow: hidden;
+    font-family: Arial, sans-serif;
+}
+
+.encabezado-ar {
+    position: fixed;
+    top: 0;
+    width: 100%;
+    background: #153B65;
+    color: white;
+    text-align: center;
+    padding: 12px;
+    z-index: 1000;
+}
+
+h2 {
+    margin: 5px;
+}
+
+h3 {
+    margin: 8px;
+    color: #7DD3FC;
+}
+
+p {
+    margin: 5px;
+    font-size: 14px;
+}
+
+.controles {
+    position: fixed;
+    bottom: 20px;
+    left: 0;
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 10px;
+    z-index: 1000;
+}
+
+button, a {
+    background: #153B65;
+    color: white;
+    border: 1px solid white;
+    border-radius: 8px;
+    padding: 12px;
+    font-size: 15px;
+    font-weight: bold;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+button:hover, a:hover {
+    background: #0284C7;
+}
+
+#estado {
+    color: #FDE047;
+    font-weight: bold;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="encabezado-ar">
+
+    <h2>🌎 EXPLORA 3D</h2>
+
+    <h3 id="titulo">Realidad aumentada</h3>
+
+    <p id="grado"></p>
+
+    <p id="estado">
+        Buscando marcador Hiro...
+    </p>
+
+</div>
+
+<a-scene
+    embedded
+    vr-mode-ui="enabled: false"
+    renderer="antialias: true; alpha: true"
+    arjs="sourceType: webcam; debugUIEnabled: false;">
+
+    <a-marker
+        id="marcador"
+        preset="hiro"
+        emitevents="true">
+
+        <a-entity id="modelo3d"></a-entity>
+
+    </a-marker>
+
+    <a-entity
+        light="type: ambient; intensity: 1.2">
+    </a-entity>
+
+    <a-entity
+        light="type: directional; intensity: 1"
+        position="2 4 3">
+    </a-entity>
+
+    <a-entity camera></a-entity>
+
+</a-scene>
+
+<div class="controles">
+
+    <button onclick="cambiarTamano(0.15)">
+        ➕ Ampliar
+    </button>
+
+    <button onclick="cambiarTamano(-0.15)">
+        ➖ Reducir
+    </button>
+
+    <button onclick="girar()">
+        🔄 Girar
+    </button>
+
+    <button onclick="reiniciar()">
+        ↺ Reiniciar
+    </button>
+
+    <a href="index.html">
+        ← Volver
+    </a>
+
+</div>
+
+<script>
+
+// ==========================================
+// DATOS DE LA ACTIVIDAD
+// ==========================================
+
+const parametros = new URLSearchParams(
+    window.location.search
+);
+
+const modelo = parametros.get("modelo") || "geometria";
+
+const titulo = parametros.get("titulo") || "Exploración 3D";
+
+const grado = Number(parametros.get("grado")) || 1;
+
+const tema = Number(parametros.get("tema")) || 0;
+
+document.getElementById("titulo").textContent = titulo;
+
+document.getElementById("grado").textContent =
+    grado + ".º Grado";
+
+const contenedor = document.getElementById("modelo3d");
+
+const marcador = document.getElementById("marcador");
+
+let escala = 1;
+let rotacion = 0;
+
+// ==========================================
+// DETECCION DEL MARCADOR
+// ==========================================
+
+marcador.addEventListener("markerFound", function() {
+
+    document.getElementById("estado").textContent =
+        "✓ Marcador detectado";
+
+});
+
+marcador.addEventListener("markerLost", function() {
+
+    document.getElementById("estado").textContent =
+        "Buscando marcador Hiro...";
+
+});
+
+// ==========================================
+// FUNCIONES PARA CREAR OBJETOS 3D
+// ==========================================
+
+function objeto(tipo, atributos, padre = contenedor) {
+
+    const elemento = document.createElement("a-" + tipo);
+
+    Object.entries(atributos).forEach(([clave, valor]) => {
+
+        elemento.setAttribute(clave, valor);
+
+    });
+
+    padre.appendChild(elemento);
+
+    return elemento;
+}
+
+function esfera(x,y,z,radio,color,padre=contenedor) {
+
+    return objeto("sphere", {
+
+        position: `${x} ${y} ${z}`,
+        radius: radio,
+        color: color
+
+    }, padre);
+}
+
+function caja(x,y,z,ancho,alto,profundidad,color,padre=contenedor) {
+
+    return objeto("box", {
+
+        position: `${x} ${y} ${z}`,
+        width: ancho,
+        height: alto,
+        depth: profundidad,
+        color: color
+
+    }, padre);
+}
+
+function cilindro(x,y,z,radio,altura,color,padre=contenedor) {
+
+    return objeto("cylinder", {
+
+        position: `${x} ${y} ${z}`,
+        radius: radio,
+        height: altura,
+        color: color
+
+    }, padre);
+}
+
+function cono(x,y,z,radio,altura,color,padre=contenedor) {
+
+    return objeto("cone", {
+
+        position: `${x} ${y} ${z}`,
+        "radius-bottom": radio,
+        "radius-top": 0,
+        height: altura,
+        color: color
+
+    }, padre);
+}
+
+function etiqueta(texto,x,y,z,color="#FFFFFF") {
+
+    objeto("text", {
+
+        value: texto,
+        position: `${x} ${y} ${z}`,
+        align: "center",
+        color: color,
+        width: 3,
+        side: "double"
+
+    });
+}
+
+function base(color="#64748B") {
+
+    cilindro(0,0.03,0,0.95,0.06,color);
+}
+
+function animarRotacion(elemento,tiempo=12000) {
+
+    elemento.setAttribute("animation", {
+
+        property: "rotation",
+        from: "0 0 0",
+        to: "0 360 0",
+        dur: tiempo,
+        loop: true,
+        easing: "linear"
+
+    });
+}
+
+// ==========================================
+// EL SOL
+// ==========================================
+
+function crearSol() {
+
+    const sol = esfera(0,0.85,0,0.65,"#FFB300");
+
+    sol.setAttribute("material", {
+
+        color: "#FFB300",
+        emissive: "#FF6600",
+        emissiveIntensity: 0.6
+
+    });
+
+    animarRotacion(sol);
+
+    for(let i=0;i<12;i++) {
+
+        const angulo = i*Math.PI/6;
+
+        esfera(
+            Math.cos(angulo)*0.83,
+            0.85+Math.sin(angulo)*0.83,
+            0,
+            0.07,
+            "#FFD600"
+        );
+    }
+
+    etiqueta("SOL",0,1.85,0);
+}
+
+// ==========================================
+// LA TIERRA
+// ==========================================
+
+function crearTierra() {
+
+    if(grado===5) {
+
+        crearCapasTierra();
+        return;
+
+    }
+
+    const planeta = objeto("entity", {
+
+        position: "0 0.85 0"
+
+    });
+
+    esfera(0,0,0,0.65,"#1565C0",planeta);
+
+    const continentes = [
+
+        [0.28,0.22,0.51],
+        [0.35,-0.15,0.47],
+        [-0.42,0.20,0.38],
+        [-0.25,-0.30,0.48],
+        [0.10,0.40,-0.46],
+        [-0.40,0.05,-0.45],
+        [0.40,-0.25,-0.35]
+
+    ];
+
+    continentes.forEach(p => {
+
+        const continente = esfera(
+            p[0],p[1],p[2],
+            0.24,
+            "#43A047",
+            planeta
+        );
+
+        continente.setAttribute(
+            "scale","1 0.7 0.7"
+        );
+
+    });
+
+    animarRotacion(planeta,15000);
+
+    etiqueta("PLANETA TIERRA",0,1.75,0);
+}
+
+// ==========================================
+// CAPAS DE LA TIERRA
+// ==========================================
+
+function crearCapasTierra() {
+
+    const capas = [
+
+        [0.72,"#1565C0"],
+        [0.65,"#795548"],
+        [0.48,"#FF7043"],
+        [0.30,"#FFCA28"],
+        [0.15,"#FFF59D"]
+
+    ];
+
+    capas.forEach(([radio,color]) => {
+
+        objeto("sphere", {
+
+            position: "0 0.85 0",
+            radius: radio,
+            color: color,
+            "phi-start": 0,
+            "phi-length": 180,
+            material: "side: double"
+
+        });
+
+    });
+
+    etiqueta("CAPAS DE LA TIERRA",0,1.8,0);
+    etiqueta("Corteza - Manto - Nucleo",0,0.1,0.9);
+}
+
+// ==========================================
+// LA LUNA
+// ==========================================
+
+function crearLuna() {
+
+    const luna = objeto("entity", {
+
+        position: "0 0.8 0"
+
+    });
+
+    esfera(0,0,0,0.65,"#BDBDBD",luna);
+
+    const crateres = [
+
+        [0.3,0.2,0.51],
+        [-0.25,0.3,0.49],
+        [0.15,-0.3,0.51],
+        [-0.4,-0.1,0.48]
+
+    ];
+
+    crateres.forEach(p => {
+
+        const crater = esfera(
+            p[0],p[1],p[2],
+            0.12,
+            "#757575",
+            luna
+        );
+
+        crater.setAttribute("scale","1 1 0.3");
+
+    });
+
+    animarRotacion(luna,16000);
+
+    etiqueta("LA LUNA",0,1.7,0);
+}
+
+// ==========================================
+// SISTEMA SOLAR
+// ==========================================
+
+function crearSistemaSolar() {
+
+    esfera(0,0.5,0,0.28,"#FFB300");
+
+    const planetas = [
+
+        ["Mercurio",0.40,0.045,"#9E9E9E",4000],
+        ["Venus",0.58,0.075,"#FFCC80",6500],
+        ["Tierra",0.78,0.08,"#2196F3",8500],
+        ["Marte",0.98,0.06,"#D84315",11000],
+        ["Jupiter",1.25,0.17,"#D7A86E",15000],
+        ["Saturno",1.55,0.14,"#E6C77B",19000],
+        ["Urano",1.85,0.10,"#80DEEA",23000],
+        ["Neptuno",2.10,0.10,"#3949AB",27000]
+
+    ];
+
+    planetas.forEach(([nombre,distancia,radio,color,tiempo]) => {
+
+        const orbita = objeto("entity", {
+
+            position: "0 0.5 0"
+
+        });
+
+        esfera(distancia,0,0,radio,color,orbita);
+
+        objeto("text", {
+
+            value: nombre,
+            position: `${distancia} ${radio+0.12} 0`,
+            align: "center",
+            width: 1.4,
+            color: "#FFFFFF"
+
+        },orbita);
+
+        objeto("torus", {
+
+            position: "0 0.48 0",
+            rotation: "90 0 0",
+            radius: distancia,
+            "radius-tubular": 0.008,
+            color: "#B0BEC5"
+
+        });
+
+        if(nombre==="Saturno") {
+
+            objeto("torus", {
+
+                position: `${distancia} 0 0`,
+                rotation: "75 0 0",
+                radius: 0.21,
+                "radius-tubular": 0.025,
+                color: "#FFE0B2"
+
+            },orbita);
+
+        }
+
+        animarRotacion(orbita,tiempo);
+
+    });
+
+    etiqueta("SISTEMA SOLAR",0,1.2,0);
+}
+
+// ==========================================
+// PLANTAS
+// ==========================================
+
+function crearPlanta() {
+
+    base("#795548");
+
+    cilindro(0,0.6,0,0.055,1.1,"#388E3C");
+
+    for(let i=0;i<5;i++) {
+
+        const lado = i%2===0 ? 1 : -1;
+
+        const hoja = esfera(
+            lado*0.23,
+            0.35+i*0.15,
+            0,
+            0.20,
+            "#43A047"
+        );
+
+        hoja.setAttribute("scale","1.5 0.35 0.8");
+
+        hoja.setAttribute(
+            "rotation",`0 0 ${lado*30}`
+        );
+
+    }
+
+    for(let i=0;i<8;i++) {
+
+        const angulo = i*Math.PI/4;
+
+        esfera(
+            Math.cos(angulo)*0.22,
+            1.25+Math.sin(angulo)*0.22,
+            0,
+            0.14,
+            "#FFEB3B"
+        );
+
+    }
+
+    esfera(0,1.25,0.08,0.15,"#795548");
+
+    if(grado>=2) {
+
+        for(let i=0;i<5;i++) {
+
+            const raiz = cilindro(
+                (i-2)*0.09,
+                0.08,
+                0.15,
+                0.022,
+                0.32,
+                "#A1887F"
+            );
+
+            raiz.setAttribute(
+                "rotation",`0 0 ${(i-2)*25}`
+            );
+
+        }
+
+        etiqueta("Raiz - Tallo - Hojas",0,1.85,0);
+
+    } else {
+
+        etiqueta("LAS PLANTAS",0,1.85,0);
+
+    }
+}
+
+// ==========================================
+// CELULA VEGETAL Y ANIMAL
+// ==========================================
+
+function crearCelula() {
+
+    const pared = caja(
+        0,0.65,0,
+        1.6,1.1,0.9,
+        "#66BB6A"
+    );
+
+    pared.setAttribute(
+        "material","transparent: true; opacity: 0.25"
+    );
+
+    esfera(0,0.7,0,0.28,"#8E24AA");
+
+    const vacuola = esfera(
+        0.35,0.65,0,0.28,"#81D4FA"
+    );
+
+    vacuola.setAttribute("scale","1 1.4 0.8");
+
+    for(let i=0;i<6;i++) {
+
+        const angulo = i*Math.PI/3;
+
+        const cloroplasto = esfera(
+            Math.cos(angulo)*0.57,
+            0.65+Math.sin(angulo)*0.35,
+            0.15,
+            0.12,
+            "#1B5E20"
+        );
+
+        cloroplasto.setAttribute(
+            "scale","1.4 0.7 0.8"
+        );
+
+    }
+
+    if(grado===6) {
+
+        contenedor.setAttribute("position","-0.9 0 0");
+
+        const animal = esfera(
+            1.9,0.65,0,0.65,"#F8BBD0"
+        );
+
+        animal.setAttribute(
+            "material","transparent: true; opacity: 0.3"
+        );
+
+        esfera(1.9,0.65,0,0.25,"#7B1FA2");
+
+        for(let i=0;i<5;i++) {
+
+            const angulo = i*Math.PI*2/5;
+
+            esfera(
+                1.9+Math.cos(angulo)*0.4,
+                0.65+Math.sin(angulo)*0.4,
+                0.12,
+                0.09,
+                "#FF7043"
+            );
+
+        }
+
+        etiqueta("Celula animal",1.9,1.5,0);
+
+    }
+
+    etiqueta("Celula vegetal",0,1.5,0);
+}
+
+// ==========================================
+// CUERPO HUMANO
+// ==========================================
+
+function crearCuerpo() {
+
+    if(grado===4) {
+
+        crearPulmones();
+        return;
+
+    }
+
+    if(grado===5) {
+
+        crearCorazon();
+        return;
+
+    }
+
+    const color = grado===3 ? "#FFF8DC" : "#E8B89D";
+
+    esfera(0,1.65,0,0.23,color);
+
+    cilindro(0,1.1,0,0.19,0.65,color);
+
+    [-1,1].forEach(lado => {
+
+        const brazo = cilindro(
+            lado*0.34,1.12,0,
+            0.065,0.65,color
+        );
+
+        brazo.setAttribute(
+            "rotation",`0 0 ${lado*25}`
+        );
+
+        cilindro(
+            lado*0.13,0.4,0,
+            0.075,0.75,color
+        );
+
+        caja(
+            lado*0.13,0.08,0.08,
+            0.18,0.13,0.30,color
+        );
+
+    });
+
+    if(grado===3) {
+
+        for(let i=0;i<6;i++) {
+
+            objeto("torus", {
+
+                position: `0 ${0.9+i*0.075} 0`,
+                rotation: "90 0 0",
+                radius: 0.24,
+                "radius-tubular": 0.018,
+                color: "#FFF8DC"
+
+            });
+
+        }
+
+        etiqueta("ESQUELETO",0,2.1,0);
+
+    } else {
+
+        esfera(-0.08,1.69,0.20,0.025,"#212121");
+        esfera(0.08,1.69,0.20,0.025,"#212121");
+
+        if(grado===6) {
+
+            esfera(0,1.65,0.13,0.13,"#CE93D8");
+            esfera(-0.10,1.18,0.18,0.11,"#EF5350");
+            esfera(0.10,1.18,0.18,0.11,"#EF5350");
+            esfera(0,1.02,0.22,0.10,"#B71C1C");
+            esfera(0,0.84,0.18,0.12,"#FFB74D");
+
+        }
+
+        etiqueta("CUERPO HUMANO",0,2.1,0);
+
+    }
+}
+
+// ==========================================
+// SISTEMA RESPIRATORIO
+// ==========================================
+
+function crearPulmones() {
+
+    cilindro(0,1.35,0,0.07,0.6,"#90CAF9");
+
+    [-1,1].forEach(lado => {
+
+        const pulmon = objeto("entity", {
+
+            position: `${lado*0.36} 0.65 0`
+
+        });
+
+        const forma = esfera(
+            0,0,0,0.34,"#EF9A9A",pulmon
+        );
+
+        forma.setAttribute("scale","0.9 1.5 0.65");
+
+        pulmon.setAttribute("animation", {
+
+            property: "scale",
+            from: "1 1 1",
+            to: "1.12 1.12 1.12",
+            dir: "alternate",
+            loop: true,
+            dur: 1800
+
+        });
+
+        const bronquio = cilindro(
+            lado*0.15,1.03,0.15,
+            0.045,0.43,"#64B5F6"
+        );
+
+        bronquio.setAttribute(
+            "rotation",`0 0 ${lado*45}`
+        );
+
+    });
+
+    etiqueta("SISTEMA RESPIRATORIO",0,1.9,0);
+}
+
+// ==========================================
+// SISTEMA CIRCULATORIO
+// ==========================================
+
+function crearCorazon() {
+
+    const corazon = objeto("entity", {
+
+        position: "0 0.9 0"
+
+    });
+
+    esfera(-0.19,0.18,0,0.32,"#C62828",corazon);
+    esfera(0.19,0.18,0,0.32,"#D32F2F",corazon);
+
+    const punta = cono(
+        0,-0.18,0,0.44,0.75,"#C62828",corazon
+    );
+
+    punta.setAttribute("rotation","0 0 180");
+
+    cilindro(
+        -0.12,0.55,0,
+        0.10,0.45,"#D32F2F",corazon
+    );
+
+    cilindro(
+        0.15,0.55,0,
+        0.10,0.45,"#1565C0",corazon
+    );
+
+    corazon.setAttribute("animation", {
+
+        property: "scale",
+        from: "1 1 1",
+        to: "1.13 1.13 1.13",
+        dir: "alternate",
+        loop: true,
+        dur: 430
+
+    });
+
+    etiqueta("CORAZON",0,1.95,0);
+}
+
+// ==========================================
+// GEOMETRIA
+// ==========================================
+
+function crearGeometria() {
+
+    if(grado===1) {
+
+        caja(-0.7,0.45,0,0.55,0.55,0.08,"#2196F3");
+
+        cilindro(0,0.45,0,0.28,0.08,"#F44336")
+            .setAttribute("rotation","90 0 0");
+
+        objeto("cone", {
+
+            position: "0.7 0.45 0",
+            height: 0.6,
+            "radius-bottom": 0.35,
+            "segments-radial": 3,
+            color: "#FFEB3B"
+
+        });
+
+        etiqueta("Cuadrado - Circulo - Triangulo",0,1.1,0);
+
+    } else if(grado===2) {
+
+        caja(-0.8,0.4,0,0.65,0.65,0.65,"#2196F3");
+
+        esfera(0,0.4,0,0.34,"#E53935");
+
+        cilindro(0.8,0.4,0,0.28,0.7,"#43A047");
+
+        etiqueta("Cubo - Esfera - Cilindro",0,1.2,0);
+
+    } else if(grado===3) {
+
+        const cubo = caja(
+            0,0.65,0,1,1,1,"#2196F3"
+        );
+
+        cubo.setAttribute(
+            "material","transparent: true; opacity: 0.35"
+        );
+
+        [-0.5,0.5].forEach(x => {
+
+            [-0.5,0.5].forEach(z => {
+
+                [0.15,1.15].forEach(y => {
+
+                    esfera(x,y,z,0.055,"#FFEB3B");
+
+                });
+
+            });
+
+        });
+
+        etiqueta("6 caras - 12 aristas - 8 vertices",0,1.6,0);
+
+    } else if(grado===4) {
+
+        caja(-0.65,0.55,0,0.65,1,0.65,"#2196F3");
+
+        objeto("cone", {
+
+            position: "0.65 0.55 0",
+            height: 1,
+            "radius-bottom": 0.5,
+            "segments-radial": 4,
+            color: "#FF9800"
+
+        });
+
+        etiqueta("Prisma y piramide",0,1.5,0);
+
+    } else {
+
+        caja(-0.6,0.5,0,0.8,0.8,0.8,"#1565C0");
+
+        caja(0.65,0.4,0,0.8,0.6,0.5,"#26A69A");
+
+        etiqueta("Volumen = largo x ancho x alto",0,1.4,0);
+
+    }
+}
+
+// ==========================================
+// ANIMALES Y HABITATS
+// ==========================================
+
+function crearAnimal() {
+
+    base("#558B2F");
+
+    const color = grado===1 ? "#A1887F" : "#D4A373";
+
+    const cuerpo = esfera(0,0.55,0,0.36,color);
+
+    cuerpo.setAttribute("scale","1.5 0.85 0.85");
+
+    esfera(0.53,0.75,0,0.24,color);
+
+    esfera(0.72,0.69,0,0.13,"#BCAAA4");
+
+    esfera(0.82,0.72,0,0.055,"#212121");
+
+    [-1,1].forEach(lado => {
+
+        esfera(0.53,0.82,lado*0.19,0.035,"#212121");
+
+        esfera(0.42,0.94,lado*0.13,0.12,color);
+
+        [-0.30,0.30].forEach(x => {
+
+            cilindro(
+                x,0.22,lado*0.19,
+                0.065,0.40,color
+            );
+
+        });
+
+    });
+
+    cilindro(-0.61,0.65,0,0.045,0.38,color)
+        .setAttribute("rotation","0 0 45");
+
+    if(grado>=3) {
+
+        cilindro(-0.65,0.55,-0.55,0.08,0.8,"#795548");
+
+        esfera(-0.65,1,-0.55,0.33,"#2E7D32");
+
+        esfera(0.5,0.1,-0.6,0.30,"#42A5F5")
+            .setAttribute("scale","1 0.15 1");
+
+    }
+
+    etiqueta(
+        grado===1 ? "ANIMAL DOMESTICO" : "ANIMAL Y HABITAT",
+        0,1.5,0
+    );
+}
+
+// ==========================================
+// DINOSAURIOS
+// ==========================================
+
+function crearDinosaurio() {
+
+    base("#827717");
+
+    const color = "#689F38";
+
+    const cuerpo = esfera(0,0.65,0,0.40,color);
+
+    cuerpo.setAttribute("scale","1.5 0.9 0.85");
+
+    cilindro(0.4,1.0,0,0.13,0.8,color)
+        .setAttribute("rotation","0 0 -25");
+
+    esfera(0.6,1.45,0,0.20,color);
+
+    esfera(0.77,1.43,0,0.12,color);
+
+    [-1,1].forEach(lado => {
+
+        esfera(0.65,1.5,lado*0.16,0.035,"#212121");
+
+        [-0.30,0.30].forEach(x => {
+
+            cilindro(
+                x,0.25,lado*0.2,
+                0.09,0.45,color
+            );
+
+        });
+
+    });
+
+    cono(-0.72,0.55,0,0.18,0.9,color)
+        .setAttribute("rotation","0 0 90");
+
+    if(grado===3 || grado===6) {
+
+        cilindro(0.1,0.12,0.65,0.05,0.5,"#FFF8E1")
+            .setAttribute("rotation","0 0 90");
+
+        esfera(-0.15,0.12,0.65,0.10,"#FFF8E1");
+        esfera(0.35,0.12,0.65,0.10,"#FFF8E1");
+
+    }
+
+    if(grado===5) {
+
+        const asteroide = esfera(
+            -0.7,1.8,0,0.17,"#795548"
+        );
+
+        asteroide.setAttribute("animation", {
+
+            property: "position",
+            from: "-1.2 2 0",
+            to: "-0.6 0.2 0",
+            dur: 3000,
+            loop: true
+
+        });
+
+    }
+
+    etiqueta("DINOSAURIOS",0,2.0,0);
+}
+
+// ==========================================
+// AGUA Y FENOMENOS NATURALES
+// ==========================================
+
+function crearNaturaleza() {
+
+    if(grado===2) {
+
+        caja(-0.65,0.35,0,0.5,0.5,0.5,"#B3E5FC");
+
+        cilindro(0,0.25,0,0.3,0.4,"#2196F3");
+
+        for(let i=0;i<5;i++) {
+
+            esfera(
+                0.6+(i%2)*0.15,
+                0.3+i*0.12,
+                0,
+                0.13,
+                "#EEEEEE"
+            );
+
+        }
+
+        etiqueta("Solido - Liquido - Gaseoso",0,1.3,0);
+
+        return;
+    }
+
+    base("#66BB6A");
+
+    esfera(-0.25,1.5,0,0.27,"#EEEEEE");
+    esfera(0,1.65,0,0.33,"#EEEEEE");
+    esfera(0.3,1.5,0,0.27,"#EEEEEE");
+
+    for(let i=0;i<8;i++) {
+
+        const x = (i-3.5)*0.13;
+
+        const gota = esfera(
+            x,1.2,0,0.045,"#2196F3"
+        );
+
+        gota.setAttribute("animation", {
+
+            property: "position",
+            from: `${x} 1.25 0`,
+            to: `${x} 0.1 0`,
+            dur: 1100+i*90,
+            loop: true
+
+        });
+
+    }
+
+    cilindro(0,0.09,0,0.55,0.08,"#2196F3");
+
+    if(grado>=3) {
+
+        esfera(0.85,1.65,0,0.23,"#FFCA28");
+
+        for(let i=0;i<4;i++) {
+
+            const vapor = esfera(
+                0.6,0.2,0.2,0.045,"#E0F7FA"
+            );
+
+            vapor.setAttribute("animation", {
+
+                property: "position",
+                from: `${0.5+i*0.08} 0.2 0`,
+                to: `${0.3+i*0.08} 1.4 0`,
+                dur: 2300+i*200,
+                loop: true
+
+            });
+
+        }
+
+    }
+
+    etiqueta(
+        grado===1 ? "LA LLUVIA" : "CICLO DEL AGUA",
+        0,2.2,0
+    );
+}
+
+// ==========================================
+// VOLCANES Y PLACAS TECTONICAS
+// ==========================================
+
+function crearVolcan() {
+
+    if(grado===6) {
+
+        const placa1 = caja(
+            -0.8,0.2,0,1.3,0.3,1.2,"#795548"
+        );
+
+        const placa2 = caja(
+            0.8,0.2,0,1.3,0.3,1.2,"#A1887F"
+        );
+
+        placa1.setAttribute("animation", {
+
+            property: "position",
+            from: "-0.8 0.2 0",
+            to: "-0.55 0.2 0",
+            dir: "alternate",
+            loop: true,
+            dur: 2500
+
+        });
+
+        placa2.setAttribute("animation", {
+
+            property: "position",
+            from: "0.8 0.2 0",
+            to: "0.55 0.2 0",
+            dir: "alternate",
+            loop: true,
+            dur: 2500
+
+        });
+
+        cono(0,0.65,0,0.45,0.8,"#616161");
+
+        etiqueta("PLACAS TECTONICAS",0,1.7,0);
+
+        return;
+    }
+
+    base("#795548");
+
+    objeto("cone", {
+
+        position: "0 0.65 0",
+        "radius-bottom": 0.85,
+        "radius-top": 0.17,
+        height: 1.2,
+        color: "#795548"
+
+    });
+
+    cilindro(0,1.26,0,0.16,0.04,"#FF3D00");
+
+    for(let i=0;i<8;i++) {
+
+        const angulo = i*Math.PI/4;
+
+        const lava = esfera(
+            0,1.3,0,0.065,"#FF5722"
+        );
+
+        lava.setAttribute("animation", {
+
+            property: "position",
+            from: "0 1.3 0",
+            to: `${Math.cos(angulo)*0.55} 1.9 ${Math.sin(angulo)*0.55}`,
+            dur: 900+i*100,
+            loop: true
+
+        });
+
+    }
+
+    etiqueta("VOLCAN EN ERUPCION",0,2.3,0);
+}
+
+// ==========================================
+// HISTORIA
+// ==========================================
+
+function crearHistoria() {
+
+    base("#BCAAA4");
+
+    if(grado<=3) {
+
+        caja(0,0.5,0,1.4,0.8,0.9,"#FFF3E0");
+
+        objeto("cone", {
+
+            position: "0 1.1 0",
+            height: 0.6,
+            "radius-bottom": 1.05,
+            "segments-radial": 4,
+            rotation: "0 45 0",
+            color: "#A52A2A"
+
+        });
+
+        caja(0,0.35,0.46,0.25,0.5,0.05,"#795548");
+
+        caja(-0.43,0.6,0.46,0.3,0.3,0.05,"#90CAF9");
+        caja(0.43,0.6,0.46,0.3,0.3,0.05,"#90CAF9");
+
+        etiqueta("Construcciones y comunidad",0,1.8,0);
+
+    } else if(grado===4) {
+
+        caja(0,0.5,0,1.8,0.85,0.75,"#FFF8E1");
+
+        caja(0,1.1,0,0.5,0.9,0.65,"#FFF8E1");
+
+        cono(0,1.7,0,0.4,0.45,"#795548");
+
+        for(let i=-2;i<=2;i++) {
+
+            caja(i*0.34,0.4,0.39,0.2,0.5,0.05,"#795548");
+
+        }
+
+        esfera(0,1.2,0.34,0.13,"#FFFFFF");
+
+        etiqueta("CABILDO - 1810",0,2.15,0);
+
+    } else if(grado===5) {
+
+        caja(0,0.45,0,1.9,0.75,0.7,"#FFFDE7");
+
+        caja(0,0.9,0,2.0,0.18,0.8,"#795548");
+
+        caja(0,0.4,0.36,0.35,0.65,0.06,"#1565C0");
+
+        [-0.6,0.6].forEach(x => {
+
+            caja(x,0.5,0.36,0.35,0.4,0.05,"#1565C0");
+
+        });
+
+        [-0.27,0.27].forEach(x => {
+
+            cilindro(x,0.5,0.45,0.045,0.8,"#FFFFFF");
+
+        });
+
+        etiqueta("CASA HISTORICA - 1816",0,1.55,0);
+
+    } else {
+
+        caja(0,0.12,0,1.4,0.2,1.0,"#795548");
+
+        caja(0,0.4,0,1.25,0.35,0.85,"#F5F5DC");
+
+        caja(0,0.61,0,1.4,0.1,1.0,"#1565C0");
+
+        etiqueta("CONSTITUCION NACIONAL",0,1.25,0);
+        etiqueta("1853",0,0.95,0);
+
+    }
+}
+
+// ==========================================
+// GEOGRAFIA
+// ==========================================
+
+function crearGeografia() {
+
+    if(grado>=5) {
+
+        crearTierra();
+        return;
+
+    }
+
+    caja(0,0.06,0,1.8,0.12,1.4,"#7CB342");
+
+    cono(-0.55,0.55,-0.25,0.45,1.0,"#757575");
+
+    cono(0,0.65,-0.35,0.48,1.2,"#8D6E63");
+
+    cono(0,1.05,-0.35,0.16,0.35,"#FFFFFF");
+
+    caja(0.55,0.22,0.2,0.55,0.3,0.65,"#C5A46D");
+
+    caja(-0.25,0.14,0.3,0.22,0.035,1.0,"#2196F3")
+        .setAttribute("rotation","0 25 0");
+
+    etiqueta("Montanas - Llanuras - Mesetas",0,1.65,0);
+}
+
+// ==========================================
+// SELECCION AUTOMATICA DEL MODELO
+// ==========================================
+
+function cargarModelo() {
+
+    contenedor.innerHTML = "";
+
+    switch(modelo) {
+
+        case "sol":
+            crearSol();
+            break;
+
+        case "tierra":
+            crearTierra();
+            break;
+
+        case "luna":
+            crearLuna();
+            break;
+
+        case "planetas":
+            crearSistemaSolar();
+            break;
+
+        case "plantas":
+            crearPlanta();
+            break;
+
+        case "celula":
+            crearCelula();
+            break;
+
+        case "cuerpo":
+            crearCuerpo();
+            break;
+
+        case "geometria":
+            crearGeometria();
+            break;
+
+        case "animales":
+            crearAnimal();
+            break;
+
+        case "dinosaurios":
+            crearDinosaurio();
+            break;
+
+        case "naturaleza":
+            crearNaturaleza();
+            break;
+
+        case "volcan":
+            crearVolcan();
+            break;
+
+        case "historia":
+            crearHistoria();
+            break;
+
+        case "geografia":
+            crearGeografia();
+            break;
+
+        default:
+            crearGeometria();
+
+    }
+}
+
+// ==========================================
+// CONTROLES INTERACTIVOS
+// ==========================================
+
+function cambiarTamano(cambio) {
+
+    escala = Math.max(
+        0.3,
+        Math.min(2.5,escala+cambio)
+    );
+
+    contenedor.setAttribute(
+        "scale",`${escala} ${escala} ${escala}`
+    );
+}
+
+function girar() {
+
+    rotacion += 45;
+
+    contenedor.setAttribute(
+        "rotation",`0 ${rotacion} 0`
+    );
+}
+
+function reiniciar() {
+
+    escala = 1;
+    rotacion = 0;
+
+    contenedor.setAttribute("scale","1 1 1");
+
+    contenedor.setAttribute("rotation","0 0 0");
+}
+
+// ==========================================
+// INICIAR REALIDAD AUMENTADA
+// ==========================================
+
+cargarModelo();
+
+</script>
+
+</body>
+
+</html>

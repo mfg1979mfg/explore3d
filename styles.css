@@ -1,0 +1,334 @@
+
+
+
+/* VARIABLES GENERALES */
+
+:root {
+    --azul: #153B65;
+    --celeste: #0288D1;
+    --fondo: #F0F7FF;
+    --blanco: #FFFFFF;
+    --texto: #263238;
+    --sombra: 0 6px 15px rgba(0,0,0,0.15);
+}
+
+/* CONFIGURACION GENERAL */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+[hidden] {
+    display: none !important;
+}
+
+body {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    background: var(--fondo);
+    color: var(--texto);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+/* ENCABEZADO */
+
+.encabezado {
+    background: linear-gradient(135deg, #102747, #0288D1);
+    color: white;
+    text-align: center;
+    padding: 40px 20px;
+}
+
+.encabezado h1 {
+    font-size: clamp(32px, 6vw, 48px);
+    font-weight: 800;
+    letter-spacing: 2px;
+}
+
+.encabezado p {
+    font-size: 18px;
+    margin-top: 10px;
+}
+
+.encabezado span {
+    display: inline-block;
+    background: #FFD600;
+    color: #153B65;
+    padding: 8px 20px;
+    border-radius: 25px;
+    margin-top: 18px;
+    font-weight: 700;
+}
+
+/* CONTENEDOR PRINCIPAL */
+
+.contenedor {
+    width: 92%;
+    max-width: 1200px;
+    margin: 35px auto;
+    flex: 1;
+}
+
+h2 {
+    text-align: center;
+    color: var(--azul);
+    font-size: 28px;
+    margin-bottom: 10px;
+}
+
+section > p {
+    text-align: center;
+    margin-bottom: 30px;
+}
+
+/* TARJETAS DE GRADOS */
+
+.grados {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 25px;
+}
+
+.grado {
+    border: none;
+    border-radius: 18px;
+    padding: 30px 15px;
+    color: white;
+    font-family: inherit;
+    cursor: pointer;
+    box-shadow: var(--sombra);
+    transition: transform 0.3s, box-shadow 0.3s;
+    min-height: 190px;
+}
+
+.grado span {
+    display: block;
+    font-size: 55px;
+    margin-bottom: 12px;
+}
+
+.grado h3 {
+    font-size: 25px;
+    font-weight: 700;
+}
+
+.grado p {
+    font-size: 16px;
+    margin-top: 5px;
+}
+
+.grado1 {
+    background: #E53935;
+}
+
+.grado2 {
+    background: #B45309;
+}
+
+.grado3 {
+    background: #2E7D32;
+}
+
+.grado4 {
+    background: #0369A1;
+}
+
+.grado5 {
+    background: #7B1FA2;
+}
+
+.grado6 {
+    background: #153B65;
+}
+
+/* EFECTOS INTERACTIVOS */
+
+.grado:hover {
+    transform: translateY(-7px) scale(1.03);
+    box-shadow: 0 12px 25px rgba(0,0,0,0.25);
+}
+
+.grado:active {
+    transform: scale(0.97);
+}
+
+button:focus-visible {
+    outline: 4px solid #111827;
+    outline-offset: 4px;
+}
+
+/* TARJETAS DE CONTENIDOS */
+
+.temas {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 22px;
+}
+
+.tema {
+    background: white;
+    border: 3px solid #D6E8FA;
+    border-radius: 16px;
+    padding: 25px;
+    text-align: center;
+    font-family: inherit;
+    color: var(--azul);
+    box-shadow: var(--sombra);
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.tema:hover {
+    border-color: #0288D1;
+    transform: translateY(-5px);
+    background: #E3F2FD;
+}
+
+.tema span {
+    display: block;
+    font-size: 55px;
+    margin-bottom: 12px;
+}
+
+.tema h3 {
+    font-size: 20px;
+    margin-bottom: 8px;
+}
+
+/* BOTONES */
+
+.volver {
+    background: var(--azul);
+    color: white;
+    border: none;
+    padding: 12px 22px;
+    border-radius: 10px;
+    font-family: inherit;
+    font-weight: 600;
+    cursor: pointer;
+    margin-bottom: 25px;
+}
+
+.volver:hover {
+    background: #0288D1;
+}
+
+.boton-ar {
+    display: inline-block;
+    background: #2E7D32;
+    color: white;
+    border: none;
+    padding: 15px 25px;
+    border-radius: 12px;
+    font-family: inherit;
+    font-size: 18px;
+    font-weight: 700;
+    cursor: pointer;
+    margin: 10px;
+}
+
+.boton-ar:hover {
+    background: #1B5E20;
+}
+
+/* ACTIVIDADES */
+
+#contenido-actividad {
+    background: white;
+    border-radius: 18px;
+    padding: 25px;
+    box-shadow: var(--sombra);
+    text-align: center;
+}
+
+#contenido-actividad p {
+    margin: 15px 0;
+    line-height: 1.7;
+}
+
+/* PIE DE PAGINA */
+
+footer {
+    background: #102747;
+    color: white;
+    text-align: center;
+    padding: 25px 15px;
+    margin-top: 30px;
+    font-size: 14px;
+}
+
+footer p {
+    margin: 5px 0;
+}
+
+/* DISEÑO PARA TABLETS */
+
+@media (max-width: 768px) {
+    .grados,
+    .temas {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 15px;
+    }
+
+    .grado h3 {
+        font-size: 20px;
+    }
+
+    .grado {
+        padding: 25px 10px;
+    }
+}
+
+/* DISEÑO PARA CELULARES */
+
+@media (max-width: 480px) {
+    .encabezado {
+        padding: 25px 12px;
+    }
+
+    .encabezado p {
+        font-size: 14px;
+    }
+
+    h2 {
+        font-size: 22px;
+    }
+
+    .grado span,
+    .tema span {
+        font-size: 40px;
+    }
+
+    .grado {
+        min-height: 150px;
+    }
+
+    .grado h3,
+    .tema h3 {
+        font-size: 17px;
+    }
+
+    .grado p {
+        font-size: 13px;
+    }
+
+    .tema {
+        padding: 15px 8px;
+    }
+}
+
+/* ACCESIBILIDAD */
+
+@media (prefers-reduced-motion: reduce) {
+    * {
+        transition: none !important;
+    }
+
+    .grado:hover,
+    .tema:hover {
+        transform: none;
+    }
+}
