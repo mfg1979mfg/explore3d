@@ -1,0 +1,68 @@
+EXPLORA 3D PRO — CATÁLOGO DE MODELOS
+35 archivos GLB 2.0. Fecha: 15/12/2026.
+
+INSTALACIÓN
+Extraer modelos.zip y copiar la carpeta modelos completa dentro de Explora3D,
+junto a index.html, styles.css, app.js, ar.html y visor.html.
+No renombrar los archivos .glb. El catálogo de visor.html espera estos nombres.
+Para uso web con cámaras y modelos locales, publicar en HTTPS (por ejemplo, GitHub Pages).
+Al abrir directamente desde el disco, algunos navegadores pueden bloquear las peticiones de modelos.
+El enlace desde el menú principal al visor todavía requiere integración.
+
+ORIGEN DE LOS RECURSOS
+22 modelos descargados de Mint, con licencia CC0 1.0 según el catálogo:
+https://mint.gg/free-3d-models
+https://creativecommons.org/publicdomain/zero/1.0/
+La mayoría son recursos generados digitalmente; no son certificaciones científicas,
+reconstrucciones museísticas ni atlas anatómicos. El fósil se describe en su fuente
+como un escaneo de un espécimen del National Museum of Natural History.
+Cada enlace identifica la fuente de su archivo:
+
+sol.glb | https://mint.gg/free-3d-models/glowing-sun-star | CC0 1.0
+tierra.glb | https://mint.gg/free-3d-models/planet-earth-globe | CC0 1.0
+luna.glb | https://mint.gg/free-3d-models/the-moon | CC0 1.0
+capas-tierra.glb | https://mint.gg/free-3d-models/earth-layers-model | CC0 1.0
+sistema-solar.glb | https://mint.gg/free-3d-models/solar-system-model | CC0 1.0
+esqueleto.glb | https://mint.gg/free-3d-models/anatomical-human-skeleton | CC0 1.0
+pulmones.glb | https://mint.gg/free-3d-models/anatomical-human-lungs | CC0 1.0
+corazon.glb | https://mint.gg/free-3d-models/anatomical-human-heart | CC0 1.0
+cuerpo-humano.glb | https://mint.gg/free-3d-models/human-anatomy-model | CC0 1.0
+planta.glb | https://mint.gg/free-3d-models/parts-of-a-plant-model | CC0 1.0
+celula-vegetal.glb | https://mint.gg/free-3d-models/plant-cell-model | CC0 1.0
+celulas.glb | https://mint.gg/free-3d-models/plant-and-animal-cell-model | CC0 1.0
+perro.glb | https://mint.gg/free-3d-models/golden-retriever-dog | CC0 1.0
+leon.glb | https://mint.gg/free-3d-models/african-lion | CC0 1.0
+habitat.glb | https://mint.gg/free-3d-models/pond-ecosystem-model | CC0 1.0
+volcan.glb | https://mint.gg/free-3d-models/erupting-volcano | CC0 1.0
+placas-tectonicas.glb | https://mint.gg/free-3d-models/plate-tectonics-model | CC0 1.0
+relieve.glb | https://mint.gg/free-3d-models/landforms-model | CC0 1.0
+dinosaurio.glb | https://mint.gg/free-3d-models/brachiosaurus | CC0 1.0
+fosil.glb | https://mint.gg/free-3d-models/coiled-ammonite-fossil | CC0 1.0
+ciclo-agua.glb | https://mint.gg/free-3d-models/water-cycle-model | CC0 1.0
+universo.glb | https://mint.gg/free-3d-models/spiral-milky-way-galaxy | CC0 1.0
+
+13 MAQUETAS ORIGINALES DE EXPLORA 3D
+geometria-1.glb a geometria-6.glb: figuras, cuerpos, aristas, prismas y volumen.
+estados-agua.glb: hielo, líquido y partículas de gas (esquema; partículas no a escala).
+historia-1.glb: comunidad genérica.
+historia-2.glb: aula antigua genérica.
+historia-3.glb: vasija didáctica genérica; no representa una pieza indígena auténtica
+ni debe atribuirse a un pueblo en particular.
+cabildo.glb: maqueta estilizada de la fachada del Cabildo de Buenos Aires.
+casa-historica.glb: maqueta estilizada de la fachada de la Casa Histórica de Tucumán.
+historia-6.glb: representación simbólica de la Constitución Nacional (no facsímil).
+Referencias arquitectónicas:
+https://www.argentina.gob.ar/capital-humano/cultura/monumentos/cabildo-de-la-ciudad-de-buenos-aires
+https://cultura.gob.ar/conoce-la-historia-de-la-casa-de-la-independencia-9240/
+https://www.tucumanturismo.gob.ar/articulos/articulo/741/museo-casa-historica-de-la-independencia
+Las dos maquetas son aproximaciones educativas de las fachadas, no levantamientos
+arquitectónicos exactos ni reproducciones certificadas del estado de los edificios en 1810/1816.
+
+LIMITACIONES
+Los modelos descargados son estáticos. El giro automático del visor sí funciona
+independientemente de que exista una animación interna. estados-agua.glb contiene
+una animación de partículas esquemáticas.
+Tamaños astronómicos y distancias no deben interpretarse como escala física.
+Los modelos pueden compartirse entre grados; el docente debe acompañar las explicaciones.
+Se validaron las cabeceras, tamaños y recursos incluidos de los 35 archivos GLB.
+No se han probado los archivos en la computadora del usuario.
