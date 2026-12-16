@@ -648,7 +648,7 @@ function abrirRealidadAumentada() {
         tema: temaActual
     });
 
-  window.location.href = "visor.html?v=3&" + parametros.toString();  
+  window.location.href = "visor.html?v=4&" + parametros.toString();  
 }
 
 // ==========================================

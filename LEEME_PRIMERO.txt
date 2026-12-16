@@ -1,0 +1,31 @@
+EXPLORA 3D PRO — ACTUALIZACIÓN V4 · VISTAS 3D AVANZADAS
+Esta actualización se aplica sobre la V3 que ya publicaste en GitHub.
+NO borres la V3 ni la carpeta de modelos existente. Este ZIP contiene SOLO cambios.
+
+PASO 1 — Archivos de la raíz
+Subí juntos index.html, app.js, visor.html, ar.html y catalogo-modelos.js
+a la raíz del repositorio explore3d. Reemplazá los cinco existentes.
+NO reemplaces ni borres contenido-cientifico.js o styles.css de la V3.
+Este LEEME_PRIMERO.txt es solamente una guía.
+
+PASO 2 — Modelos
+Entrá a la carpeta modelos del repositorio existente y subí los 15 archivos
+real-*.glb incluidos en este ZIP y el LEEME.txt actualizado. Los real-*.glb
+son archivos nuevos: no hace falta borrar ni reemplazar los archivos GLB de V3.
+Todas las rutas apuntan a la MISMA carpeta modelos, sin otra carpeta adentro.
+
+PASO 3 — Prueba
+Abrí https://mfg1979mfg.github.io/explore3d/?v=4 desde Chrome.
+Probá sistema respiratorio (4.º), circulatorio (5.º), volcán (4.º), placas (6.º),
+sistema solar (5.º), animales y ciclo del agua. Alterná las dos vistas. La vista
+naturalista se abre por defecto cuando está disponible. Las animaciones se
+reproducen al cargar cuando el modelo tiene un clip. El botón permite pausarlas.
+Las fichas, audios por síntesis de voz, desafíos y progreso V3 se conservan.
+Las variantes están disponibles en 29 actividades; las demás conservan V3.
+Las animaciones de órganos y animales son ilustrativas, no mediciones reales.
+
+IMPORTANTE
+No se cambió la tecnología de AR usada en versiones anteriores; la cámara,
+el sonido y el movimiento proyectado en el entorno requieren prueba en el celular.
+Los GLB contienen recursos embebidos. La biblioteca model-viewer/AR.js se carga
+desde internet. Todavía no es una PWA instalable ni garantiza funcionar offline.

@@ -196,6 +196,13 @@ footer {
 
 }
 
+
+.selector-vista{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:10px 0}
+.selector-vista button{margin:0;padding:12px 8px;font-size:15px;border:1px solid #547396;border-radius:12px;background:#142c45;color:#e5eefb}
+.selector-vista button[aria-pressed="true"]{background:#e3f7ff;color:#102945;border-color:#7dd3fc;box-shadow:0 0 0 2px #075985}
+.selector-vista[hidden]{display:none}
+.aviso-vista{margin:0 0 8px;font-size:13px;color:#b8d2e9;line-height:1.4;text-align:center}
+#botonAnimacion:disabled{opacity:.55;cursor:default}
 </style>
 
 </head>
@@ -217,6 +224,11 @@ footer {
 <p id="grado"></p>
 
 <div class="panel" id="panel">
+  <div id="alternarVista" class="selector-vista" hidden>
+    <button id="btnNatural" onclick="cambiarVista('naturalista')" aria-pressed="true">Modelo naturalista</button>
+    <button id="btnExplica" onclick="cambiarVista('explicativa')" aria-pressed="false">Vista explicativa</button>
+  </div>
+  <p id="avisoVista" class="aviso-vista" role="status"></p>
 
     <model-viewer
         id="visor"
@@ -272,7 +284,7 @@ footer {
 
         </button>
 
-        <button onclick="controlarAnimacion()">
+        <button id="botonAnimacion" aria-live="polite" onclick="controlarAnimacion()">
             ▶ Animación
         </button>
 
@@ -374,7 +386,7 @@ footer {
 
 </footer>
 
-<script src="catalogo-modelos.js?v=3"></script>
+<script src="catalogo-modelos.js?v=4"></script>
 <script src="contenido-cientifico.js?v=3"></script>
 <script>
 
@@ -591,7 +603,12 @@ sol: {
 const rutaCientifica = window.modeloExplora?.(modelo,grado);
 const seleccionado = {...(catalogo[modelo] || catalogo.demo)};
 if(rutaCientifica) seleccionado.archivo = rutaCientifica;
-if(rutaCientifica) seleccionado.archivo += "?v=3";
+const varianteReal=window.varianteExplora?.(modelo,grado);
+let vistaActual=parametros.get("vista")==="explicativa"||!varianteReal?"explicativa":"naturalista";
+let descripcionExplicativa="";
+const avisoVista=document.getElementById("avisoVista");
+const botonAnimacion=document.getElementById("botonAnimacion");
+const btnNatural=document.getElementById("btnNatural"),btnExplica=document.getElementById("btnExplica");
 
 let usandoDemo = modelo === "demo" ||
     !catalogo[modelo];
@@ -616,6 +633,15 @@ visor.addEventListener("load",() => {
     estado.textContent = usandoDemo
         ? "✓ Modelo de demostración disponible"
         : "✓ Modelo cargado correctamente";
+    const animaciones=visor.availableAnimations||[];
+    botonAnimacion.disabled=!animaciones.length;
+    if(animaciones.length){
+      visor.animationName=animaciones[0];
+      visor.play();
+      botonAnimacion.textContent="⏸ Pausar animación";
+    }else{
+      botonAnimacion.textContent="Animación no disponible";
+    }
 
     document.getElementById(
         "barra"
@@ -637,7 +663,7 @@ visor.addEventListener("error",() => {
         ).textContent =
             "El modelo específico de este tema no pudo cargarse.";
 
-        document.getElementById("descripcion").textContent = "No se pudo cargar el modelo de este tema. Podés seguir estudiando con las fichas educativas o volver a intentarlo.";
+        document.getElementById("descripcion").textContent = "No se pudo cargar el modelo de este tema. Si tenés las dos vistas, probá cambiar a la explicativa. Las fichas educativas siguen disponibles.";
         document.getElementById("barra").hidden = true;
 
     } else {
@@ -653,7 +679,7 @@ customElements.whenDefined(
     "model-viewer"
 ).then(() => {
 
-    visor.src = seleccionado.archivo;
+    cambiarVista(vistaActual,true);
 
 });
 
@@ -722,32 +748,49 @@ function controlarRotacion() {
 // ==========================================
 
 function controlarAnimacion() {
-
-    if(!visor.loaded) return;
-
-    if(visor.availableAnimations.length === 0) {
-
-        alert(
-            "Este modelo no contiene animaciones propias. Podés utilizar el giro automático."
-        );
-
-        return;
-
+    if(!visor.loaded||!visor.availableAnimations.length)return;
+    if(visor.paused){
+      visor.animationName=visor.availableAnimations[0];visor.play();botonAnimacion.textContent="⏸ Pausar animación";
+    }else{
+      visor.pause();botonAnimacion.textContent="▶ Reproducir animación";
     }
-
-    if(visor.paused) {
-
-        visor.animationName =
-            visor.availableAnimations[0];
-
-        visor.play();
-
-    } else {
-
-        visor.pause();
-
-    }
-
+}
+function cambiarVista(vista,inicial=false){
+  if(!varianteReal)vista="explicativa";
+  if(!inicial&&vista===vistaActual)return;
+  vistaActual=vista;
+  usandoDemo = modelo==="demo" || !catalogo[modelo];
+  parametros.set("vista",vistaActual);
+  parametros.set("v","4");
+  try{history.replaceState(null,"",location.pathname+"?"+parametros.toString());}catch(e){}
+  document.getElementById("alternarVista").hidden=!varianteReal;
+  btnNatural.setAttribute("aria-pressed",String(vistaActual==="naturalista"));
+  btnExplica.setAttribute("aria-pressed",String(vistaActual==="explicativa"));
+  if(varianteReal?.tipo==="animada"){
+    btnNatural.textContent="Modelo animado";btnExplica.textContent="Modelo base";
+  }
+  const esReal=vistaActual==="naturalista"&&varianteReal;
+  const ruta=esReal?varianteReal.ruta:rutaCientifica;
+  if(visor.loaded)visor.pause();
+  botonAnimacion.disabled=true;botonAnimacion.textContent="Cargando animación…";
+  estado.textContent="Cargando modelo tridimensional…";
+  document.getElementById("barra").hidden=false;
+  document.getElementById("progreso").style.width="0%";
+  visor.autoRotate=false;
+  document.getElementById("botonRotacion").textContent="▶ Iniciar giro";
+  visor.cameraOrbit=modelo==="planetas"&&grado!==6?"20deg 25deg auto":esReal?"35deg 75deg auto":"0deg 80deg auto";
+  visor.cameraTarget="auto auto auto";visor.fieldOfView="auto";
+  const descripcion=document.getElementById("descripcion");
+  if(esReal){
+    const texto=lecciones[grado]?.[tema]?.texto||seleccionado.descripcion;
+    descripcion.textContent=texto+" "+varianteReal.nota;
+    avisoVista.textContent="Vista "+(varianteReal.tipo==="animada"?"animada":"naturalista")+" · representación educativa, con movimiento ilustrativo cuando está disponible.";
+  }else{
+    descripcion.textContent=descripcionExplicativa||seleccionado.descripcion;
+    avisoVista.textContent=varianteReal?.tipo==="animada"?"Modelo base sin animación interna. Explorá las fichas para aprender.":"Vista explicativa · estructuras y conceptos didácticos.";
+  }
+  // Solo recursos locales reciben versión de caché; la demo conserva su URL.
+  visor.src=ruta? ruta+"?v=4":seleccionado.archivo;
 }
 
 // ==========================================
@@ -756,7 +799,7 @@ function controlarAnimacion() {
 
 function reiniciar() {
 
-    visor.cameraOrbit = modelo==="planetas"&&grado!==6 ? "20deg 25deg auto" : "0deg 80deg auto";
+    visor.cameraOrbit = modelo==="planetas"&&grado!==6 ? "20deg 25deg auto" : vistaActual==="naturalista" ? "35deg 75deg auto" : "0deg 80deg auto";
 
     visor.cameraTarget = "auto auto auto";
 
@@ -915,7 +958,7 @@ function volver() {
 
     detenerAudio();
 
-    window.location.href = "index.html";
+    window.location.href = "index.html?v=4";
 
 }
 
@@ -1016,6 +1059,7 @@ function leerFicha(){
   speechSynthesis.speak(audio);
 }
 configurarFichas();
+descripcionExplicativa=document.getElementById("descripcion").textContent;
 
 </script>
 
