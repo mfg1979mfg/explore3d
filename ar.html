@@ -153,6 +153,10 @@ button:hover, a:hover {
         ↺ Reiniciar
     </button>
 
+    <button id="narracion-ar" type="button">
+        🔊 Escuchar explicación
+    </button>
+
     <a id="volver-visor" href="index.html">
         ← Volver
     </a>
@@ -161,6 +165,7 @@ button:hover, a:hover {
 
 <script src="catalogo-modelos.js?v=4"></script>
 <script src="contenido-cientifico.js?v=3"></script>
+<script src="narraciones.js?v=12"></script>
 <script>
 
 // ==========================================
@@ -187,7 +192,24 @@ document.getElementById("grado").textContent =
 const contenedor = document.getElementById("modelo3d");
 
 const marcador = document.getElementById("marcador");
-document.getElementById("volver-visor").href = "visor.html?" + parametros.toString();
+document.getElementById("volver-visor").href = "visor.html?v=12&" + parametros.toString();
+
+const botonNarracionAR = document.getElementById("narracion-ar");
+function actualizarNarracionAR(){
+    const activa=Boolean(window.ExploraNarrador?.reproduciendo?.());
+    botonNarracionAR.textContent=activa?"⏹ Detener audio":"🔊 Escuchar explicación";
+    botonNarracionAR.setAttribute("aria-pressed",String(activa));
+}
+botonNarracionAR.addEventListener("click",()=>{
+    const narrador=window.ExploraNarrador;
+    if(!narrador){alert("La explicación todavía no está disponible.");return;}
+    if(narrador.reproduciendo())narrador.detener();
+    else narrador.explicar(grado,tema,titulo);
+    actualizarNarracionAR();
+});
+const relojNarracionAR=setInterval(actualizarNarracionAR,350);
+window.addEventListener("pagehide",()=>clearInterval(relojNarracionAR),{once:true});
+actualizarNarracionAR();
 
 let escala = 1;
 let rotacion = 0;
@@ -1704,7 +1726,7 @@ cargarModeloRealista();
 </script>
 
 <script src="pwa.js"></script>
-<script src="sonidos.js?v=10"></script>
+<script src="sonidos.js?v=12"></script>
 <script src="etiquetas.js?v=9"></script>
 </body>
 

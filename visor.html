@@ -390,7 +390,7 @@ footer {
 
 <script src="catalogo-modelos.js?v=4"></script>
 <script src="contenido-cientifico.js?v=3"></script>
-<script src="narraciones.js?v=11"></script>
+<script src="narraciones.js?v=12"></script>
 <script>
 
 // ==========================================
@@ -853,6 +853,7 @@ async function pantallaCompleta() {
 // ==========================================
 
 function detenerAudio() {
+    window.ExploraNarrador?.detener?.();
 
     if("speechSynthesis" in window) {
 
@@ -915,7 +916,7 @@ function realidadConMarcador() {
     detenerAudio();
 
     window.location.href =
-        "ar.html?" + parametros.toString();
+        "ar.html?v=12&" + parametros.toString();
 
 }
 
@@ -965,7 +966,7 @@ function volver() {
 
     detenerAudio();
 
-    window.location.href = "index.html?v=4";
+    window.location.href = "index.html?v=12";
 
 }
 
@@ -1075,7 +1076,7 @@ descripcionExplicativa=document.getElementById("descripcion").textContent;
 </script>
 
 <script src="pwa.js"></script>
-<script src="sonidos.js?v=10"></script>
+<script src="sonidos.js?v=12"></script>
 <script src="etiquetas.js?v=9"></script>
 </body>
 

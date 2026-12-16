@@ -463,6 +463,7 @@ function leerOpcion(opcion) {
 // ==========================================
 
 function detenerAudio() {
+    window.ExploraNarrador?.detener?.();
 
     if ("speechSynthesis" in window) {
         window.speechSynthesis.cancel();
@@ -470,6 +471,7 @@ function detenerAudio() {
 }
 
 function hablar(texto) {
+    window.ExploraNarrador?.detener?.();
 
     if (!("speechSynthesis" in window)) {
         alert("Este navegador no admite audio.");
@@ -653,7 +655,7 @@ function abrirRealidadAumentada() {
         tema: temaActual
     });
 
-  window.location.href = "visor.html?v=11&" + parametros.toString();  
+  window.location.href = "visor.html?v=12&" + parametros.toString();  
 }
 
 // ==========================================
