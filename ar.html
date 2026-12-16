@@ -157,6 +157,8 @@ button:hover, a:hover {
 
 </div>
 
+<script src="catalogo-modelos.js?v=3"></script>
+<script src="contenido-cientifico.js?v=3"></script>
 <script>
 
 // ==========================================
@@ -1650,7 +1652,7 @@ sol: {
 
 };
 function cargarModeloRealista(){
-  const ruta=catalogo[modelo]?.archivo;
+  const ruta=window.modeloExplora?.(modelo,grado) || catalogo[modelo]?.archivo;
   if(!ruta||!ruta.startsWith("modelos/")){cargarModelo();return;}
   contenedor.innerHTML="";
   const entidad=document.createElement("a-entity");
@@ -1687,11 +1689,10 @@ function cargarModeloRealista(){
   entidad.addEventListener("model-error",()=>{
     // Preserve a working marker experience if the detailed model cannot be loaded.
     contenedor.innerHTML="";
-    cargarModelo();
-    document.getElementById("estado").textContent="Modelo simplificado de respaldo";
+    document.getElementById("estado").textContent="No se pudo cargar el modelo educativo. Volvé al visor e intentá nuevamente.";
   },{once:true});
   contenedor.appendChild(entidad);
-  entidad.setAttribute("gltf-model","url("+ruta+")");
+  entidad.setAttribute("gltf-model","url("+ruta+"?v=3)");
 }
 cargarModeloRealista();
 

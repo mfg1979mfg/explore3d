@@ -379,15 +379,22 @@ const datos = {
 // ORGANIZACION DE CONTENIDOS
 // ==========================================
 
+// Ajustes científicos de contenido coherentes con los modelos.
+datos[1][5][2] = "Los grandes dinosaurios no avianos vivieron hace millones de años. Las aves actuales pertenecen al linaje de los dinosaurios.";
+datos[2][2][2] = "Los cinco sentidos clásicos son la vista, el oído, el olfato, el gusto y el tacto. Nos permiten conocer nuestro entorno.";
+datos[4][4][2] = "La rotación produce el día y la noche; la traslación es el movimiento alrededor del Sol. La inclinación del eje terrestre y la traslación explican las estaciones.";
+datos[5][6][2] = "La Tierra tiene corteza, manto, núcleo externo líquido y núcleo interno sólido.";
+datos[6][4][2] = "El universo incluye todas las galaxias, estrellas, planetas, materia, energía, espacio y tiempo. La Vía Láctea es una galaxia dentro de él.";
+const ciencia = window.EXPLORA_CIENCIA || {};
 const contenidos = Object.fromEntries(
     Object.entries(datos).map(([grado, filas]) => [
         grado,
-        filas.map(([icono,titulo,texto,modelo,p1,p2,desafio]) => ({
+        filas.map(([icono,titulo,texto,modelo,p1,p2,desafio],i) => ({
             icono,
             titulo,
             texto,
             modelo,
-            preguntas: [p1,p2],
+            preguntas: [p1,p2,ciencia[grado+"-"+i]?.pregunta].filter(Boolean),
             desafio
         }))
     ])
@@ -400,10 +407,12 @@ const $ = id => document.getElementById(id);
 // ==========================================
 
 let progreso = {};
+let progresoAnterior = {};
+try { progresoAnterior = JSON.parse(localStorage.getItem("explora3d-progreso") || "{}") || {}; } catch(e) {}
 
 try {
     progreso = JSON.parse(
-        localStorage.getItem("explora3d-progreso") || "{}"
+        localStorage.getItem("explora3d-progreso-v3") || "{}"
     ) || {};
 } catch (error) {
     progreso = {};
@@ -413,7 +422,7 @@ function guardarProgreso() {
 
     try {
         localStorage.setItem(
-            "explora3d-progreso",
+            "explora3d-progreso-v3",
             JSON.stringify(progreso)
         );
     } catch (error) {
@@ -554,8 +563,8 @@ function seleccionarGrado(grado) {
             <p>
                 ${
                     typeof progreso[grado+"-"+i] === "number"
-                    ? "⭐ " + progreso[grado+"-"+i] + "/2 puntos"
-                    : "Explorar contenido"
+                    ? "⭐ " + progreso[grado+"-"+i] + "/"+t.preguntas.length+" puntos"
+                    : typeof progresoAnterior[grado+"-"+i] === "number" ? "⭐ Anterior: "+progresoAnterior[grado+"-"+i]+"/2 puntos" : "Explorar contenido"
                 }
             </p>
 
@@ -639,7 +648,7 @@ function abrirRealidadAumentada() {
         tema: temaActual
     });
 
-  window.location.href = "visor.html?" + parametros.toString();  
+  window.location.href = "visor.html?v=3&" + parametros.toString();  
 }
 
 // ==========================================
@@ -688,7 +697,7 @@ function mostrarPregunta() {
             ${niveles[gradoActual]}
         </p>
 
-        <p>Pregunta ${preguntaActual+1} de 2</p>
+        <p>Pregunta ${preguntaActual+1} de ${tema().preguntas.length}</p>
 
         <p>⭐ Puntaje: ${puntaje}</p>
 
