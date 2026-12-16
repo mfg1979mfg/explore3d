@@ -1658,6 +1658,7 @@ function cargarModeloRealista(){
   if(!ruta||!ruta.startsWith("modelos/")){cargarModelo();return;}
   contenedor.innerHTML="";
   const entidad=document.createElement("a-entity");
+  entidad.dataset.exploraArchivo=ruta;
   let mixer=null;
   entidad.addEventListener("model-loaded",()=>{
     const THREE=AFRAME.THREE,mesh=entidad.getObject3D("mesh");
@@ -1678,6 +1679,7 @@ function cargarModeloRealista(){
     entidad.setAttribute("position",(-centro.x*k)+" "+(0.05-caja.min.y*k)+" "+(-centro.z*k));
     if(mesh.animations?.length){
       mixer=new THREE.AnimationMixer(mesh);
+      entidad.__exploraMixer=mixer;
       mixer.clipAction(mesh.animations[0]).play();
       let anterior=performance.now();
       const animar=(ahora)=>{
@@ -1702,7 +1704,8 @@ cargarModeloRealista();
 </script>
 
 <script src="pwa.js"></script>
-<script src="sonidos.js"></script>
+<script src="sonidos.js?v=9"></script>
+<script src="etiquetas.js?v=9"></script>
 </body>
 
 </html>

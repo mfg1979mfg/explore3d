@@ -1,0 +1,25 @@
+EXPLORA 3D PRO - ACTUALIZACIÓN V6 (etiquetas, revisión 9)
+
+COPIAR TODO JUNTO:
+1. Descomprimir el ZIP.
+2. En la carpeta principal de Explora 3D, reemplazar visor.html, ar.html, sonidos.js y sw.js.
+3. Agregar etiquetas.js en esa misma carpeta. No debe quedar dentro de modelos.
+4. Subir los cinco archivos juntos a GitHub (Add file > Upload files > Commit changes).
+5. No es necesario subir este LEEME ni volver a subir los modelos, app.js, catálogo, contenido, iconos, CSS o manifest.
+6. Una vez que GitHub Pages publique, abrir https://mfg1979mfg.github.io/explore3d/?v=9 y actualizar (Ctrl + F5 en computadora).
+
+PRUEBA:
+- 5.º grado, sistema circulatorio: elegir Aorta o Ventrículo. En el modelo base, elegir una de las cuatro cavidades.
+- Al tocar un nombre, se orienta la vista 3D y aparece la etiqueta correspondiente. Ocultá la etiqueta para seguir explorando.
+- En modelos con movimiento de la estructura, se pausa temporalmente la animación para localizarla en su posición inicial. Al ocultar la etiqueta se recupera su estado anterior. El sonido animado se detiene durante esa pausa.
+- Probar el sistema solar, la planta, el volcán y los demás temas.
+- En AR con marcador Hiro: tocar Partes, elegir un elemento. El marcador debe estar visible; girar el modelo o el marcador para localizar la estructura desde su lado visible.
+- Las aplicaciones AR nativas externas (Scene Viewer/Quick Look) no reciben estas etiquetas HTML; el modo de marcador dentro de Explora 3D sí incorpora la función.
+- El sonido del corazón conserva los dos latidos reforzados de la revisión anterior.
+
+ALCANCE:
+57 modelos GLB de las revisiones V3/V4, 307 entradas, 303 con coordenadas y 4 explicaciones de conceptos no visibles. Las posiciones fueron obtenidas de nodos y superficies de los GLB y revisadas mediante vistas renderizadas. No son un atlas anatómico exacto: los modelos son representaciones escolares.
+Se conservan los contenidos y desafíos diferenciados por grado. La etiqueta no reemplaza las fichas científicas.
+El nuevo service worker incorpora los archivos de etiquetas al caché; los modelos y recursos externos requieren haberse cargado correctamente para que estén disponibles sin conexión.
+
+IMPORTANTE: no bajar ni borrar la aplicación instalada. La publicación y las pruebas finales de sonido, AR con cámara y funcionamiento en el celular siguen siendo necesarias.
