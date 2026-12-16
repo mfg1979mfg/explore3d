@@ -1,0 +1,17 @@
+EXPLORA 3D PRO – V7: NARRACIONES EDUCATIVAS
+
+Se incorporaron 54 guiones de voz, 9 por cada grado de primero a sexto. Las explicaciones son conversacionales, incluyen ejemplos y preguntas y se adaptan a la edad. Se leen en la actividad principal y en el visor 3D. Las fichas conservan sus datos científicos y tienen ajustes orales para evitar repeticiones y aclaraciones sobre la apariencia del dibujo. Se prioriza una voz en español de Argentina si está instalada, luego una voz local en español; no son grabaciones humanas y el timbre depende del dispositivo.
+
+INSTALACIÓN
+1. Descomprimir este ZIP.
+2. Copiar los cinco archivos a la carpeta PRINCIPAL de Explora 3D.
+   Reemplazar: index.html, app.js, visor.html, sw.js.
+   Agregar: narraciones.js.
+3. Subir esos cinco archivos juntos a GitHub (Add file > Upload files > Commit changes).
+4. No subir este LEEME. No cambiar ar.html, sonidos.js, etiquetas.js, contenido-cientifico.js, catalogo-modelos.js ni la carpeta modelos: se conservan todas las funciones.
+5. Una vez publicada la actualización abrir https://mfg1979mfg.github.io/explore3d/?v=11 y actualizar con Ctrl + F5.
+6. Probar 1.º grado (plantas), 5.º grado (sistema circulatorio) y 6.º (sistemas del cuerpo humano). Escuchar primero desde la actividad y luego desde el visor. Ambas pantallas leen el nuevo guion, no las notas visuales.
+7. Para escuchar los efectos de animación, detener la narración y ocultar la etiqueta si había una seleccionada.
+
+NOTAS
+Se mantienen las aclaraciones científicas, referencias, modelos, fichas, etiquetas, sonidos y desafíos en sus archivos anteriores. El service worker incluye el nuevo guion y el código versionado. Las voces dependen del navegador y su disponibilidad sin conexión. Se comprobaron los 54 guiones y la lógica de selección mediante una API de voz simulada; la reproducción de las voces reales debe verificarse en el dispositivo.

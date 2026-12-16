@@ -530,7 +530,12 @@ function tema() {
 }
 
 function escucharTexto() {
-    hablar(tema().titulo + ". " + tema().texto);
+    const actividad = tema();
+    if (window.ExploraNarrador) {
+        window.ExploraNarrador.explicar(gradoActual, temaActual, actividad.texto);
+        return;
+    }
+    hablar(actividad.texto);
 }
 
 // ==========================================
@@ -648,7 +653,7 @@ function abrirRealidadAumentada() {
         tema: temaActual
     });
 
-  window.location.href = "visor.html?v=4&" + parametros.toString();  
+  window.location.href = "visor.html?v=11&" + parametros.toString();  
 }
 
 // ==========================================

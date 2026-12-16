@@ -390,6 +390,7 @@ footer {
 
 <script src="catalogo-modelos.js?v=4"></script>
 <script src="contenido-cientifico.js?v=3"></script>
+<script src="narraciones.js?v=11"></script>
 <script>
 
 // ==========================================
@@ -862,6 +863,12 @@ function detenerAudio() {
 }
 
 function escuchar() {
+    if (window.ExploraNarrador) {
+        const texto = lecciones[grado]?.[tema]?.texto || titulo;
+        window.ExploraNarrador.explicar(grado, tema, texto);
+        return;
+    }
+
 
     if(!("speechSynthesis" in window)) {
 
@@ -883,9 +890,7 @@ function escuchar() {
         v.lang.startsWith("es")
     );
 
-    const texto = document.getElementById(
-        "descripcion"
-    ).textContent;
+    const texto = lecciones[grado]?.[tema]?.texto || titulo;
 
     audio = new SpeechSynthesisUtterance(texto);
 
@@ -1047,6 +1052,10 @@ function configurarFichas(){
   });
 }
 function leerFicha(){
+  if(window.ExploraNarrador){
+    window.ExploraNarrador.ficha(grado,tema,document.getElementById("ficha-nombre").textContent,document.getElementById("ficha-texto").textContent);
+    return;
+  }
   if(!("speechSynthesis" in window)){alert("El navegador no dispone de lectura en voz alta.");return;}
   detenerAudio();
   const voces=speechSynthesis.getVoices();
