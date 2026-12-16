@@ -10,7 +10,7 @@ Al abrir directamente desde el disco, algunos navegadores pueden bloquear las pe
 El enlace desde el menú principal al visor todavía requiere integración.
 
 ORIGEN DE LOS RECURSOS
-21 modelos descargados de Mint, con licencia CC0 1.0 según el catálogo:
+22 modelos descargados de Mint, con licencia CC0 1.0 según el catálogo:
 https://mint.gg/free-3d-models
 https://creativecommons.org/publicdomain/zero/1.0/
 La mayoría son recursos generados digitalmente; no son certificaciones científicas,
@@ -22,6 +22,7 @@ sol.glb | https://mint.gg/free-3d-models/glowing-sun-star | CC0 1.0
 tierra.glb | https://mint.gg/free-3d-models/planet-earth-globe | CC0 1.0
 luna.glb | https://mint.gg/free-3d-models/the-moon | CC0 1.0
 capas-tierra.glb | https://mint.gg/free-3d-models/earth-layers-model | CC0 1.0
+sistema-solar.glb | https://mint.gg/free-3d-models/solar-system-model | CC0 1.0
 esqueleto.glb | https://mint.gg/free-3d-models/anatomical-human-skeleton | CC0 1.0
 pulmones.glb | https://mint.gg/free-3d-models/anatomical-human-lungs | CC0 1.0
 corazon.glb | https://mint.gg/free-3d-models/anatomical-human-heart | CC0 1.0
@@ -40,8 +41,7 @@ fosil.glb | https://mint.gg/free-3d-models/coiled-ammonite-fossil | CC0 1.0
 ciclo-agua.glb | https://mint.gg/free-3d-models/water-cycle-model | CC0 1.0
 universo.glb | https://mint.gg/free-3d-models/spiral-milky-way-galaxy | CC0 1.0
 
-14 MAQUETAS ORIGINALES DE EXPLORA 3D
-sistema-solar.glb: modelo original esquemático con Sol, ocho planetas, nombres y traslación ilustrativa. Tamaños, distancias, texturas y períodos no están a escala. Referencia: https://science.nasa.gov/solar-system/planets/
+13 MAQUETAS ORIGINALES DE EXPLORA 3D
 geometria-1.glb a geometria-6.glb: figuras, cuerpos, aristas, prismas y volumen.
 estados-agua.glb: hielo, líquido y partículas de gas (esquema; partículas no a escala).
 historia-1.glb: comunidad genérica.
@@ -60,8 +60,8 @@ arquitectónicos exactos ni reproducciones certificadas del estado de los edific
 
 LIMITACIONES
 Los modelos descargados son estáticos. El giro automático del visor sí funciona
-independientemente de que exista una animación interna. estados-agua.glb contiene una animación de partículas esquemáticas.
-sistema-solar.glb incluye traslación animada de los ocho planetas (ilustrativa).
+independientemente de que exista una animación interna. estados-agua.glb contiene
+una animación de partículas esquemáticas.
 Tamaños astronómicos y distancias no deben interpretarse como escala física.
 Los modelos pueden compartirse entre grados; el docente debe acompañar las explicaciones.
 Se validaron las cabeceras, tamaños y recursos incluidos de los 35 archivos GLB.
